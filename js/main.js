@@ -1090,6 +1090,63 @@
   });
 })();
 
+/* ===== CURRENCY: PKR ===== */
+function formatPKR(n) {
+  return "Rs. " + Number(n).toLocaleString("en-US");
+}
+
+(function () {
+  "use strict";
+
+  const CART_KEY = "maison_zayn_cart_v1";
+  const LEGACY_CART_KEY = "maisonzayn_cart";
+  const CURRENCY_VERSION_KEY = "maison_zayn_currency_v";
+  const CURRENCY_VERSION = "PKR_v1";
+
+  function migrateCurrencyCart() {
+    try {
+      const version = localStorage.getItem(CURRENCY_VERSION_KEY);
+      if (version !== CURRENCY_VERSION) {
+        localStorage.removeItem(LEGACY_CART_KEY);
+        const raw = localStorage.getItem(CART_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const hasNonPKR =
+            Array.isArray(parsed) &&
+            parsed.some(
+              (item) =>
+                !item ||
+                item.currency !== "PKR" ||
+                typeof item.price !== "number" ||
+                item.price < 1000
+            );
+          if (hasNonPKR) {
+            localStorage.removeItem(CART_KEY);
+          }
+        }
+        localStorage.setItem(CURRENCY_VERSION_KEY, CURRENCY_VERSION);
+      } else if (localStorage.getItem(LEGACY_CART_KEY)) {
+        localStorage.removeItem(LEGACY_CART_KEY);
+      }
+    } catch {
+      // Ignore storage errors in restricted browsing modes
+    }
+  }
+
+  function hydrateInlinePKR() {
+    document.querySelectorAll("[data-pkr-inline][data-price]").forEach((el) => {
+      el.textContent = formatPKR(el.dataset.price);
+    });
+  }
+
+  migrateCurrencyCart();
+  document.addEventListener("DOMContentLoaded", () => {
+    migrateCurrencyCart();
+    hydrateInlinePKR();
+  });
+})();
+/* ===== END CURRENCY ===== */
+
 /* ===== PAGE: LOGIN ===== */
 (function () {
   "use strict";
