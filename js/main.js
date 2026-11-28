@@ -1433,6 +1433,18 @@ function formatPKR(n) {
 (function () {
   "use strict";
 
+  const NEW_SALE_PKR = {
+    "oudh-imperial": { price: 40500, oldPrice: null, name: "Oudh Imperial", size: "30ml" },
+    "santal-de-grasse": { price: 32000, oldPrice: null, name: "Santal de Grasse", size: "30ml" },
+    "rose-ispahan": { price: 33500, oldPrice: null, name: "Rose Ispahan", size: "30ml" },
+    "musc-blanc": { price: 31000, oldPrice: null, name: "Musc Blanc", size: "30ml" },
+    "vetiver-cuir": { price: 32000, oldPrice: 38000, name: "Vétiver & Cuir", size: "30ml" },
+    "bergamote-sauvage": { price: 28000, oldPrice: 35000, name: "Bergamote Sauvage", size: "50ml" },
+    "la-collection-royale-trunk": { price: 94000, oldPrice: 110500, name: "La Collection Royale Trunk", size: "3-Piece Trunk" }
+  };
+
+  const CART_KEY = "maison_zayn_cart_v1";
+
   document.addEventListener("DOMContentLoaded", () => {
     const toolbar = document.getElementById("new-sale-toolbar");
     const newArrivalsSection = document.getElementById("new-arrivals-section");
@@ -1446,28 +1458,94 @@ function formatPKR(n) {
     let activeFilter = "all";
     let activeSort = "featured";
 
-    function stampCards(grid) {
+    function applyPKRToGrid(grid) {
+      const gridPrices = (grid.dataset.pkrPrices || "").split(",").map((v) => Number(v.trim()));
+      const gridOldPrices = (grid.dataset.pkrOldPrices || "").split(",").map((v) => Number(v.trim()));
+
       Array.from(grid.children).forEach((card, idx) => {
         if (!card.dataset.featuredOrder) {
           card.dataset.featuredOrder = String(idx);
         }
-        const priceEl = card.querySelector(".product-card__price");
-        if (priceEl && !card.dataset.priceValue) {
-          const num = parseFloat(priceEl.textContent.replace(/[^0-9.]/g, "")) || 0;
-          card.dataset.priceValue = String(num);
+        const productId = card.dataset.productId;
+        const catalogEntry = NEW_SALE_PKR[productId];
+        const price = catalogEntry ? catalogEntry.price : gridPrices[idx];
+        const oldPrice = catalogEntry ? catalogEntry.oldPrice : (gridOldPrices[idx] || null);
+        if (!price) return;
+
+        card.setAttribute("data-price", String(price));
+        if (oldPrice) {
+          card.setAttribute("data-old-price", String(oldPrice));
+        }
+
+        const priceWrap = card.querySelector(".product-card__price-wrap");
+        if (priceWrap) {
+          const oldEl = priceWrap.querySelector(".product-card__price-old");
+          const curEl = priceWrap.querySelector(".product-card__price");
+          if (oldEl && oldPrice) {
+            oldEl.textContent = formatPKR(oldPrice);
+          }
+          if (curEl) {
+            curEl.textContent = formatPKR(price);
+          }
         }
       });
     }
 
+    function syncCartPKR(productId) {
+      const pkr = NEW_SALE_PKR[productId];
+      if (!pkr) return;
+      try {
+        const cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+        if (!Array.isArray(cart)) return;
+        const item = cart.find((entry) => entry && entry.id === productId);
+        if (item) {
+          item.name = pkr.name;
+          item.price = pkr.price;
+          if (pkr.oldPrice) item.oldPrice = pkr.oldPrice;
+          item.currency = "PKR";
+          item.size = pkr.size;
+          localStorage.setItem(CART_KEY, JSON.stringify(cart));
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    function syncModalPKR(productId) {
+      const pkr = NEW_SALE_PKR[productId];
+      const modalBody = document.getElementById("product-modal-body");
+      if (!pkr || !modalBody) return;
+      const oldEl = modalBody.querySelector(".product-card__price-old");
+      const curEl = modalBody.querySelector(".product-card__price");
+      if (oldEl && pkr.oldPrice) {
+        oldEl.textContent = formatPKR(pkr.oldPrice);
+      }
+      if (curEl) {
+        curEl.textContent = formatPKR(pkr.price);
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      const detailBtn = e.target.closest('[data-action="details"]');
+      if (detailBtn && NEW_SALE_PKR[detailBtn.dataset.id]) {
+        syncModalPKR(detailBtn.dataset.id);
+      }
+
+      const addBtn = e.target.closest('[data-action="add-to-bag"]');
+      if (addBtn && NEW_SALE_PKR[addBtn.dataset.id]) {
+        syncCartPKR(addBtn.dataset.id);
+      }
+    });
+
     function sortGrid(grid) {
-      stampCards(grid);
+      applyPKRToGrid(grid);
       const cards = Array.from(grid.children);
       cards.sort((a, b) => {
         if (activeSort === "price-asc") {
-          return Number(a.dataset.priceValue) - Number(b.dataset.priceValue);
+          return Number(a.dataset.price) - Number(b.dataset.price);
         }
         if (activeSort === "price-desc") {
-          return Number(b.dataset.priceValue) - Number(a.dataset.priceValue);
+          return Number(b.dataset.price) - Number(a.dataset.price);
         }
         return Number(a.dataset.featuredOrder) - Number(b.dataset.featuredOrder);
       });
@@ -1511,8 +1589,8 @@ function formatPKR(n) {
       });
     }
 
-    stampCards(newArrivalsGrid);
-    stampCards(archiveSaleGrid);
+    applyPKRToGrid(newArrivalsGrid);
+    applyPKRToGrid(archiveSaleGrid);
   });
 })();
 /* ===== END PAGE: NEW-SALE ===== */
