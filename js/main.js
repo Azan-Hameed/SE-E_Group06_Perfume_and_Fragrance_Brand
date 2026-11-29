@@ -455,6 +455,7 @@
   function saveCart(cart) {
     localStorage.setItem(CART_KEY, JSON.stringify(cart));
     updateCartBadge(true);
+    window.dispatchEvent(new CustomEvent("mz:cart-updated", { detail: { cart } }));
   }
 
   function addToCart(productId, qty = 1) {
@@ -463,9 +464,20 @@
     const cart = getCart();
     const existing = cart.find((item) => item.id === productId);
     if (existing) {
-      existing.qty += qty;
+      existing.qty = (Number(existing.qty) || 0) + qty;
+      if (!existing.name) existing.name = product.name;
+      if (!existing.price) existing.price = product.price;
+      if (!existing.currency) existing.currency = "PKR";
+      if (!existing.size) existing.size = product.size;
     } else {
-      cart.push({ id: productId, qty });
+      cart.push({
+        id: productId,
+        name: product.name,
+        price: product.price,
+        currency: "PKR",
+        size: product.size,
+        qty
+      });
     }
     saveCart(cart);
     showToast("Added to your bag");
@@ -475,9 +487,9 @@
   }
 
   function updateCartBadge(bump = false) {
-    const cart = getCart().filter((item) => PRODUCTS.some((p) => p.id === item.id));
-    const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
-    document.querySelectorAll("[data-cart-badge]").forEach((badge) => {
+    const cart = getCart().filter((item) => item && item.id && Number(item.qty) > 0);
+    const totalCount = cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+    document.querySelectorAll("[data-cart-badge], [data-bag-count]").forEach((badge) => {
       badge.textContent = String(totalCount);
       if (bump) {
         badge.classList.remove("is-bumped");
@@ -533,9 +545,12 @@
       document.body.style.overflow = open ? "hidden" : "";
     }
 
-    if (openBtn) openBtn.addEventListener("click", () => setDrawer(true));
-    if (closeBtn) closeBtn.addEventListener("click", () => setDrawer(false));
-    if (backdrop) backdrop.addEventListener("click", () => setDrawer(false));
+    if (drawer && drawer.dataset.mzDrawerBound !== "true") {
+      drawer.dataset.mzDrawerBound = "true";
+      if (openBtn) openBtn.addEventListener("click", () => setDrawer(true));
+      if (closeBtn) closeBtn.addEventListener("click", () => setDrawer(false));
+      if (backdrop) backdrop.addEventListener("click", () => setDrawer(false));
+    }
 
     // Newsletter validation
     document.querySelectorAll("[data-newsletter-form]").forEach((form) => {
@@ -589,6 +604,9 @@
           <h2 id="search-modal-title" class="section-heading" style="font-size:34px;margin:8px 0 18px;">Search Creations &amp; Notes</h2>
           <input id="global-search-input" type="search" class="form-input" style="width:100%;" placeholder="Search Oudh, Rose Ispahan, Saffron, Attar…" aria-label="Search fragrances and notes">
           <div id="global-search-results" class="search-results"></div>
+          <div style="margin-top:16px;text-align:right;">
+            <a href="search.html" class="category-card__cta">Open Full Archive Search</a>
+          </div>
         </div>
       `;
       document.body.appendChild(searchModal);
@@ -1124,6 +1142,15 @@
     renderCartPage();
     initFormsAndFaq();
     initReveal();
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === CART_KEY) {
+        updateCartBadge(true);
+      }
+    });
+    window.addEventListener("mz:cart-updated", () => {
+      updateCartBadge(true);
+    });
   });
 })();
 
@@ -1153,9 +1180,8 @@ function formatPKR(n) {
             parsed.some(
               (item) =>
                 !item ||
-                item.currency !== "PKR" ||
-                typeof item.price !== "number" ||
-                item.price < 1000
+                (item.currency && item.currency !== "PKR") ||
+                (typeof item.price === "number" && item.price > 0 && item.price < 1000)
             );
           if (hasNonPKR) {
             localStorage.removeItem(CART_KEY);

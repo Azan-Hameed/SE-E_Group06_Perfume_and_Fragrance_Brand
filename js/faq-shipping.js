@@ -9,7 +9,7 @@
   "use strict";
 
   const CART_KEY = "maison_zayn_cart_v1";
-  const FREE_SHIPPING_THRESHOLD = 42000;
+  const FREE_SHIPPING_THRESHOLD = 40000;
   const STANDARD_SHIPPING_FEE = 5040;
 
   /* Product prices are shared with js/main.js. */
@@ -202,3 +202,4 @@
     initShippingEstimator();
   });
 })();
+

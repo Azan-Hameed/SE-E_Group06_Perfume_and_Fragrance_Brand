@@ -144,7 +144,7 @@ p {
 /* ==========================================================================
    Announcement Bar & Sticky Header
    ========================================================================== */
-.announcement-bar {
+.mz-legacy-bar {
   background-color: var(--color-black);
   color: var(--color-cream);
   text-align: center;
@@ -155,12 +155,12 @@ p {
   border-bottom: 1px solid rgba(193, 154, 79, 0.25);
 }
 
-.announcement-bar strong {
+.mz-legacy-bar strong {
   color: var(--color-gold-light);
   font-weight: 500;
 }
 
-.site-header {
+.mz-legacy-header {
   position: sticky;
   top: 0;
   z-index: 900;
@@ -170,7 +170,7 @@ p {
   transition: box-shadow var(--transition);
 }
 
-.site-header.is-scrolled {
+.mz-legacy-header.is-scrolled {
   box-shadow: 0 6px 24px rgba(26, 23, 20, 0.07);
 }
 
@@ -206,7 +206,7 @@ p {
   margin-top: 0.2rem;
 }
 
-.main-nav {
+.mz-legacy-nav {
   display: flex;
   align-items: center;
   gap: 2rem;
@@ -251,7 +251,7 @@ p {
   color: var(--color-gold);
 }
 
-.header-actions {
+.mz-legacy-actions {
   display: flex;
   align-items: center;
   gap: 0.85rem;
@@ -321,7 +321,7 @@ p {
 }
 
 /* Mobile Drawer */
-.drawer-backdrop {
+.mz-legacy-backdrop {
   position: fixed;
   inset: 0;
   z-index: 1000;
@@ -331,12 +331,12 @@ p {
   transition: opacity var(--transition), visibility var(--transition);
 }
 
-.drawer-backdrop.is-open {
+.mz-legacy-backdrop.is-open {
   opacity: 1;
   visibility: visible;
 }
 
-.mobile-drawer {
+.mz-legacy-drawer {
   position: fixed;
   top: 0;
   right: 0;
@@ -354,7 +354,7 @@ p {
   box-shadow: -12px 0 40px rgba(0, 0, 0, 0.35);
 }
 
-.mobile-drawer.is-open {
+.mz-legacy-drawer.is-open {
   transform: translateX(0);
 }
 
@@ -1482,7 +1482,7 @@ p {
 /* ==========================================================================
    Shared Footer
    ========================================================================== */
-.site-footer {
+.mz-legacy-footer {
   background-color: var(--color-black);
   color: var(--color-cream);
   padding: 3.75rem 0 2rem;
@@ -1559,7 +1559,7 @@ p {
 }
 
 @media (max-width: 780px) {
-  .main-nav {
+  .mz-legacy-nav {
     display: none;
   }
 
@@ -1625,3 +1625,5 @@ p {
     display: none;
   }
 }
+
+

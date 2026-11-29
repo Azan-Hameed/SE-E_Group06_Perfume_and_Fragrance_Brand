@@ -113,6 +113,17 @@
       strokeColor: "rgba(26,23,20,0.14)",
       capColor: "#1A1714"
     },
+    "vetiver-et-cuir": {
+      id: "vetiver-et-cuir",
+      name: "Vétiver & Cuir",
+      family: "Woody • Men",
+      size: "100ml",
+      price: 31800,
+      typeLabel: "EAU DE PARFUM",
+      glassColor: "#B59B72",
+      strokeColor: "rgba(26,23,20,0.14)",
+      capColor: "#111111"
+    },
     "bergamote-sauvage": {
       id: "bergamote-sauvage",
       name: "Bergamote Sauvage",
@@ -134,6 +145,28 @@
       glassColor: "#EDE6DA",
       strokeColor: "rgba(26,23,20,0.16)",
       capColor: "#1A1714"
+    },
+    "le-coffret-decouverte": {
+      id: "le-coffret-decouverte",
+      name: "Le Coffret Découverte",
+      family: "Discovery Kit • Gift Set",
+      size: "6 × 5ml",
+      price: 12400,
+      typeLabel: "DISCOVERY KIT",
+      glassColor: "#D9BA82",
+      strokeColor: "rgba(26,23,20,0.16)",
+      capColor: "#1A1714"
+    },
+    "duo-paris-orient": {
+      id: "duo-paris-orient",
+      name: "Duo Paris-Orient",
+      family: "Signature Pairing • Gift Set",
+      size: "2 × 100ml",
+      price: 64900,
+      typeLabel: "COFFRET DUO",
+      glassColor: "#D9A7A0",
+      strokeColor: "rgba(26,23,20,0.16)",
+      capColor: "#C19A4F"
     }
   };
 
@@ -193,12 +226,13 @@
   function saveCart(cart) {
     localStorage.setItem(CART_KEY, JSON.stringify(cart));
     syncCartBadge(true);
+    window.dispatchEvent(new CustomEvent("mz:cart-updated", { detail: { cart, source: "cart.js" } }));
   }
 
   function syncCartBadge(bump = false) {
     const cart = getCart();
     const totalCount = cart.reduce((sum, item) => sum + Math.max(0, Number(item.qty) || 0), 0);
-    document.querySelectorAll("[data-cart-badge]").forEach((badge) => {
+    document.querySelectorAll("[data-cart-badge], [data-bag-count]").forEach((badge) => {
       badge.textContent = String(totalCount);
       if (bump) {
         badge.classList.remove("is-bumped");
@@ -217,7 +251,7 @@
       id: entry.id,
       name: entry.name || meta.name || "Maison Zayn Creation",
       family: meta.family || "Haute Parfumerie",
-      size: entry.size || meta.size || "50ml",
+      size: entry.size || entry.subtitle || meta.size || "50ml",
       price,
       currency: "PKR",
       qty,
@@ -234,16 +268,16 @@
 
     const hydrated = rawCart.map((entry) => {
       const meta = PRODUCT_CATALOG[entry.id];
-      if (meta && (!entry.name || !entry.price || !entry.size)) {
+      if (meta && (!entry.name || !entry.price || (!entry.size && !entry.subtitle) || !entry.currency)) {
         changed = true;
-        return {
+        return Object.assign({}, entry, {
           id: entry.id,
           name: entry.name || meta.name,
           price: Number(entry.price) > 0 ? Number(entry.price) : meta.price,
           currency: "PKR",
-          size: entry.size || meta.size,
+          size: entry.size || entry.subtitle || meta.size,
           qty: Math.max(1, Number(entry.qty) || 1)
-        };
+        });
       }
       return entry;
     });
@@ -596,7 +630,7 @@
     if (footerEl) {
       footerEl.innerHTML = `
         <button type="button" class="btn btn--secondary btn--sm" data-bs-dismiss="modal">Close</button>
-        <a href="index.html" class="btn btn--primary btn--sm">Continue Shopping</a>
+        <a href="shop.html" class="btn btn--primary btn--sm">Continue Shopping</a>
       `;
       footerEl.querySelectorAll('[data-bs-dismiss="modal"]').forEach((btn) => {
         btn.addEventListener("click", closeCheckoutModalFallback);
@@ -709,9 +743,16 @@
       }
     });
 
-    // Keep cart synced across tabs
+    // Keep cart synced across tabs and custom events
     window.addEventListener("storage", (e) => {
       if (e.key === CART_KEY) {
+        hydrateCatalogDefaultsInStorage();
+        renderCart();
+      }
+    });
+
+    window.addEventListener("mz:cart-updated", (e) => {
+      if (!e.detail || e.detail.source !== "cart.js") {
         hydrateCatalogDefaultsInStorage();
         renderCart();
       }
