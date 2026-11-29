@@ -1471,13 +1471,13 @@ function formatPKR(n) {
   "use strict";
 
   const NEW_SALE_PKR = {
-    "oudh-imperial": { price: 40500, oldPrice: null, name: "Oudh Imperial", size: "30ml" },
-    "santal-de-grasse": { price: 32000, oldPrice: null, name: "Santal de Grasse", size: "30ml" },
-    "rose-ispahan": { price: 33500, oldPrice: null, name: "Rose Ispahan", size: "30ml" },
-    "musc-blanc": { price: 31000, oldPrice: null, name: "Musc Blanc", size: "30ml" },
-    "vetiver-cuir": { price: 32000, oldPrice: 38000, name: "Vétiver & Cuir", size: "30ml" },
-    "bergamote-sauvage": { price: 28000, oldPrice: 35000, name: "Bergamote Sauvage", size: "50ml" },
-    "la-collection-royale-trunk": { price: 94000, oldPrice: 110500, name: "La Collection Royale Trunk", size: "3-Piece Trunk" }
+    "oudh-imperial": { price: 40600, oldPrice: null, name: "Oudh Imperial", size: "30ml" },
+    "santal-de-grasse": { price: 32200, oldPrice: null, name: "Santal de Grasse", size: "30ml" },
+    "rose-ispahan": { price: 33600, oldPrice: null, name: "Rose Ispahan", size: "30ml" },
+    "musc-blanc": { price: 30800, oldPrice: null, name: "Musc Blanc", size: "30ml" },
+    "vetiver-cuir": { price: 30240, oldPrice: 37800, name: "Vétiver & Cuir", size: "30ml" },
+    "bergamote-sauvage": { price: 24500, oldPrice: 35000, name: "Bergamote Sauvage", size: "50ml" },
+    "la-collection-royale-trunk": { price: 88480, oldPrice: 110600, name: "La Collection Royale Trunk", size: "3-Piece Trunk" }
   };
 
   const CART_KEY = "maison_zayn_cart_v1";
