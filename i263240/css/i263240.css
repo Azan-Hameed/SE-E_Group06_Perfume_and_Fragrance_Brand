@@ -1,0 +1,113 @@
+/* i263240 - Men page styles */
+html { scroll-behavior: smooth; }
+
+.page-banner {
+  --gold: #c9a15c;
+  --gold-light: #d8b06a;
+  padding: 110px 0 120px;
+  text-align: left;
+  background:
+    radial-gradient(ellipse at 100% 60%, rgba(70, 52, 32, 0.55), transparent 55%),
+    linear-gradient(135deg, #1c1a17 0%, #1f1b17 60%, #28211a 100%);
+}
+
+.page-banner .page-banner__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.page-banner .eyebrow {
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 28px;
+}
+
+.page-banner .page-banner__title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 400;
+  font-size: clamp(52px, 8vw, 104px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: #fff;
+  margin: 0;
+  max-width: 900px;
+}
+
+.page-banner .page-banner__title em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--gold-light);
+}
+
+.page-banner .page-banner__desc {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 300;
+  font-size: 17px;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.72);
+  max-width: 520px;
+  margin: 28px 0 0;
+}
+
+.hero-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  list-style: none;
+  margin: 36px 0;
+  padding: 0;
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.hero-notes li {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.hero-notes li:not(:last-child)::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0.7;
+}
+
+.hero-cta {
+  display: inline-block;
+  padding: 16px 38px;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  background: transparent;
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.hero-cta:hover {
+  background: var(--gold);
+  color: #1c1a17;
+}
+
+@media (max-width: 640px) {
+  .page-banner { padding: 72px 0 80px; }
+  .page-banner .eyebrow { font-size: 12px; letter-spacing: 0.2em; }
+  .hero-notes { flex-direction: column; gap: 12px; }
+  .hero-notes li::after { display: none; }
+  .hero-cta { width: 100%; text-align: center; }
+}
