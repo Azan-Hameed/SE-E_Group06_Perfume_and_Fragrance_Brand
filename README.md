@@ -10,5 +10,5 @@
 
 ## i263240 Assets
 
-- Men page styles: `css/i263240.css`
-- New & Sale page filters: `js/i263240.js`
+- Men page styles: `Azan Hameed_i263240/i263240.css`
+- New & Sale page filters: `Azan Hameed_i263240/i263240.js`
