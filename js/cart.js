@@ -596,7 +596,7 @@
     if (footerEl) {
       footerEl.innerHTML = `
         <button type="button" class="btn btn--secondary btn--sm" data-bs-dismiss="modal">Close</button>
-        <a href="unisex.html" class="btn btn--primary btn--sm">Continue Shopping</a>
+        <a href="index.html" class="btn btn--primary btn--sm">Continue Shopping</a>
       `;
       footerEl.querySelectorAll('[data-bs-dismiss="modal"]').forEach((btn) => {
         btn.addEventListener("click", closeCheckoutModalFallback);

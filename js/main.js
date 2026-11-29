@@ -775,10 +775,9 @@
     });
 
     const giftLink = document.createElement('a');
-    const inPagesDir = /\/pages\//i.test(window.location.pathname);
-    giftLink.href = (inPagesDir ? '' : 'pages/') + 'gift-sets.html#gift-calculator';
+    giftLink.href = 'new-sale.html';
     giftLink.className = 'btn btn-primary';
-    giftLink.textContent = 'Gift & Shipping Calculator';
+    giftLink.textContent = 'Explore New & Sale';
     giftLink.addEventListener('click', function () {
       const bagModal = document.getElementById('mz-bag-modal');
       closeModal(bagModal);

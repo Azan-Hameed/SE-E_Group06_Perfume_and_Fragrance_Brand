@@ -246,7 +246,7 @@
 
     saveCart(cart);
     showToast(`Added ${perfume.name} to your bag`, {
-      actionHref: "cart.html",
+      actionHref: "index.html",
       actionLabel: "View Bag"
     });
   }
