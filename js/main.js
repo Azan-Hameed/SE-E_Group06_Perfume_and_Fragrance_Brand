@@ -19,7 +19,7 @@
       shortDesc: "Smoked Cambodian agarwood & Kashmiri saffron",
       notes: "Kashmiri Saffron, Damask Rose, Aged Cambodian Oudh",
       size: "30ml",
-      price: 145,
+      price: 40082,
       oldPrice: null,
       typeLabel: "EXTRAIT DE PARFUM",
       bottleStyle: "flacon",
@@ -41,7 +41,7 @@
       shortDesc: "Creamy Mysore sandalwood & iris butter",
       notes: "Guatemalan Cardamom, Florentine Iris, Mysore Sandalwood",
       size: "30ml",
-      price: 115,
+      price: 31789,
       oldPrice: null,
       typeLabel: "EAU DE PARFUM",
       bottleStyle: "flacon",
@@ -63,7 +63,7 @@
       shortDesc: "Dewy centifolia rose & white peach nectar",
       notes: "Lychee, Rose de Mai, Madagascar Vanilla",
       size: "30ml",
-      price: 120,
+      price: 33172,
       oldPrice: null,
       typeLabel: "EAU DE PARFUM",
       bottleStyle: "flacon",
@@ -85,7 +85,7 @@
       shortDesc: "Second-skin molecular musk & white iris",
       notes: "Aldehydes, White Iris, Silk Musk",
       size: "30ml",
-      price: 110,
+      price: 30407,
       oldPrice: null,
       typeLabel: "EAU DE PARFUM",
       bottleStyle: "flacon",
@@ -107,8 +107,8 @@
       shortDesc: "Smoky Haitian vetiver & saddle leather",
       notes: "Black Pepper, Smoked Leather, Haitian Vetiver",
       size: "30ml",
-      price: 115,
-      oldPrice: 135,
+      price: 31789,
+      oldPrice: 37318,
       typeLabel: "EAU DE PARFUM",
       bottleStyle: "flacon",
       glassColor: "#C5A888",
@@ -129,8 +129,8 @@
       shortDesc: "Crisp Calabrian citrus & crushed basil",
       notes: "Calabrian Bergamot, Sweet Basil, Vetiver",
       size: "50ml",
-      price: 100,
-      oldPrice: 125,
+      price: 27643,
+      oldPrice: 34554,
       typeLabel: "EAU DE PARFUM",
       bottleStyle: "flacon",
       glassColor: "#755B40",
@@ -151,8 +151,8 @@
       shortDesc: "Full-size Oudh Imperial + Pure Attar + Bakhoor",
       notes: "Oudh Imperial 100ml, Sultan's Ruh Oudh 6ml, Royal Majlis Bakhoor",
       size: "3-Piece Trunk",
-      price: 336,
-      oldPrice: 395,
+      price: 92880,
+      oldPrice: 109190,
       typeLabel: "EXTRAIT DE PARFUM",
       bottleStyle: "flacon",
       glassColor: "#EDE6DA",
@@ -384,13 +384,18 @@
       .replace(/"/g, "&quot;");
   }
 
+  /* Formats a number as Pakistani Rupees, e.g. 31789 -> "PKR 31,789" */
+  function formatPKR(amount) {
+    return "PKR " + Math.round(Number(amount) || 0).toLocaleString("en-PK");
+  }
+
   /* ------------------------------------------------------------------------
      3. Product Card Template
      ------------------------------------------------------------------------ */
   function renderProductCard(product) {
     const priceHtml = product.oldPrice
-      ? `<span class="product-card__price-old">$${product.oldPrice}</span><span class="product-card__price">$${product.price}</span>`
-      : `<span class="product-card__price">$${product.price}</span>`;
+      ? `<span class="product-card__price-old">${formatPKR(product.oldPrice)}</span><span class="product-card__price">${formatPKR(product.price)}</span>`
+      : `<span class="product-card__price">${formatPKR(product.price)}</span>`;
 
     return `
       <article class="product-card" data-product-id="${escapeHtml(product.id)}">
@@ -591,7 +596,7 @@
               <div>
                 <span class="eyebrow" style="font-size:10.5px;">${escapeHtml(p.eyebrow)}</span>
                 <strong style="font-family:var(--font-serif);font-size:22px;font-weight:500;">${escapeHtml(p.name)}</strong>
-                <div style="font-size:13.5px;color:var(--color-text-muted);">${escapeHtml(p.size)} • $${p.price}</div>
+                <div style="font-size:13.5px;color:var(--color-text-muted);">${escapeHtml(p.size)} • ${formatPKR(p.price)}</div>
               </div>
               <div style="display:flex;gap:8px;">
                 <button type="button" class="btn btn--secondary btn--sm" data-action="details" data-id="${escapeHtml(p.id)}">Details</button>
@@ -615,8 +620,8 @@
     if (!product || !modal || !body) return;
 
     const priceHtml = product.oldPrice
-      ? `<span class="product-card__price-old">$${product.oldPrice}</span> <span class="product-card__price">$${product.price}</span>`
-      : `<span class="product-card__price">$${product.price}</span>`;
+      ? `<span class="product-card__price-old">${formatPKR(product.oldPrice)}</span> <span class="product-card__price">${formatPKR(product.price)}</span>`
+      : `<span class="product-card__price">${formatPKR(product.price)}</span>`;
 
     body.innerHTML = `
       <div class="product-modal__grid">
@@ -944,10 +949,10 @@
           <a href="shop.html" class="btn btn--primary">Explore Collection</a>
         </div>
       `;
-      if (subtotalEl) subtotalEl.textContent = "$0";
-      if (shippingEl) shippingEl.textContent = "$0";
-      if (totalEl) totalEl.textContent = "$0";
-      if (shippingBanner) shippingBanner.textContent = "Complimentary express shipping on orders over $150.";
+      if (subtotalEl) subtotalEl.textContent = "PKR 0";
+      if (shippingEl) shippingEl.textContent = "PKR 0";
+      if (totalEl) totalEl.textContent = "PKR 0";
+      if (shippingBanner) shippingBanner.textContent = "Complimentary express shipping on orders over PKR 41,465.";
       return;
     }
 
@@ -963,7 +968,7 @@
             <div>
               <span class="eyebrow" style="font-size:10.5px;">${escapeHtml(product.eyebrow)}</span>
               <h3 class="cart-item__title">${escapeHtml(product.name)}</h3>
-              <p class="cart-item__meta">${escapeHtml(product.size)} • $${product.price} each</p>
+              <p class="cart-item__meta">${escapeHtml(product.size)} • ${formatPKR(product.price)} each</p>
               <button type="button" style="font-size:12.5px;color:var(--color-text-muted);text-decoration:underline;margin-top:8px;" data-cart-remove="${escapeHtml(product.id)}">Remove</button>
             </div>
             <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
@@ -972,24 +977,26 @@
                 <span>${entry.qty}</span>
                 <button type="button" aria-label="Increase quantity" data-cart-inc="${escapeHtml(product.id)}">+</button>
               </div>
-              <strong style="font-size:20px;">$${product.price * entry.qty}</strong>
+              <strong style="font-size:20px;">${formatPKR(product.price * entry.qty)}</strong>
             </div>
           </div>
         `;
       })
       .join("");
 
-    const qualifiesFreeShipping = subtotal >= 150;
-    const shippingFee = qualifiesFreeShipping ? 0 : 18;
+    const FREE_SHIPPING_THRESHOLD = 41465; /* PKR (was $150) */
+    const STANDARD_SHIPPING_FEE = 4976;    /* PKR (was $18) */
+    const qualifiesFreeShipping = subtotal >= FREE_SHIPPING_THRESHOLD;
+    const shippingFee = qualifiesFreeShipping ? 0 : STANDARD_SHIPPING_FEE;
     const total = subtotal + shippingFee;
 
-    if (subtotalEl) subtotalEl.textContent = `$${subtotal}`;
-    if (shippingEl) shippingEl.textContent = qualifiesFreeShipping ? "Complimentary" : `$${shippingFee}`;
-    if (totalEl) totalEl.textContent = `$${total}`;
+    if (subtotalEl) subtotalEl.textContent = formatPKR(subtotal);
+    if (shippingEl) shippingEl.textContent = qualifiesFreeShipping ? "Complimentary" : formatPKR(shippingFee);
+    if (totalEl) totalEl.textContent = formatPKR(total);
     if (shippingBanner) {
       shippingBanner.textContent = qualifiesFreeShipping
         ? "Your order qualifies for Complimentary Express Shipping & a 2ml Artisanal Sample."
-        : `Add $${150 - subtotal} more to unlock Complimentary Express Shipping (over $150).`;
+        : `Add ${formatPKR(FREE_SHIPPING_THRESHOLD - subtotal)} more to unlock Complimentary Express Shipping (over ${formatPKR(FREE_SHIPPING_THRESHOLD)}).`;
     }
 
     itemsContainer.querySelectorAll("[data-cart-inc]").forEach((btn) => {

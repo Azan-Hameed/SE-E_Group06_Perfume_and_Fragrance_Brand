@@ -127,6 +127,15 @@
   }
 
   /**
+   * Formats a number as Pakistani Rupees, e.g. 31789 -> "PKR 31,789".
+   * @param {number} amount - Price in PKR.
+   * @returns {string} Formatted price text.
+   */
+  function formatPKR(amount) {
+    return "PKR " + Math.round(Number(amount) || 0).toLocaleString("en-PK");
+  }
+
+  /**
    * Builds a single product card element string using shared CSS classes.
    * Uses data-action attributes so js/main.js handles Details modal and Add to Bag.
    * @param {Object} product - Curated product object.
@@ -134,8 +143,8 @@
    */
   function buildProductCardHtml(product) {
     const priceHtml = product.oldPrice
-      ? '<span class="product-card__price-old">$' + product.oldPrice + '</span><span class="product-card__price">$' + product.price + "</span>"
-      : '<span class="product-card__price">$' + product.price + "</span>";
+      ? '<span class="product-card__price-old">' + formatPKR(product.oldPrice) + '</span><span class="product-card__price">' + formatPKR(product.price) + "</span>"
+      : '<span class="product-card__price">' + formatPKR(product.price) + "</span>";
 
     return (
       '<article class="product-card" data-product-id="' + escapeText(product.id) + '">' +
