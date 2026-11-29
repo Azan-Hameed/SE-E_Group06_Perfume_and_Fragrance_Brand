@@ -5,6 +5,14 @@
 (function () {
   "use strict";
 
+  const CURRENCY_CODE = "PKR";
+  const FREE_SHIPPING_THRESHOLD = 42000;
+  const STANDARD_SHIPPING_FEE = 5040;
+
+  function formatPrice(amount) {
+    return `${CURRENCY_CODE} ${Number(amount).toLocaleString("en-US")}`;
+  }
+
   /* ------------------------------------------------------------------------
      1. Product Catalog
      ------------------------------------------------------------------------ */
@@ -19,7 +27,7 @@
       shortDesc: "Smoked Cambodian agarwood & Kashmiri saffron",
       notes: "Kashmiri Saffron, Damask Rose, Aged Cambodian Oudh",
       size: "30ml",
-      price: 145,
+      price: 40600,
       oldPrice: null,
       typeLabel: "EXTRAIT DE PARFUM",
       bottleStyle: "flacon",
@@ -41,7 +49,7 @@
       shortDesc: "Creamy Mysore sandalwood & iris butter",
       notes: "Guatemalan Cardamom, Florentine Iris, Mysore Sandalwood",
       size: "30ml",
-      price: 115,
+      price: 32200,
       oldPrice: null,
       typeLabel: "EAU DE PARFUM",
       bottleStyle: "flacon",
@@ -63,7 +71,7 @@
       shortDesc: "Dewy centifolia rose & white peach nectar",
       notes: "Lychee, Rose de Mai, Madagascar Vanilla",
       size: "30ml",
-      price: 120,
+      price: 33600,
       oldPrice: null,
       typeLabel: "EAU DE PARFUM",
       bottleStyle: "flacon",
@@ -85,7 +93,7 @@
       shortDesc: "Second-skin molecular musk & white iris",
       notes: "Aldehydes, White Iris, Silk Musk",
       size: "30ml",
-      price: 110,
+      price: 30800,
       oldPrice: null,
       typeLabel: "EAU DE PARFUM",
       bottleStyle: "flacon",
@@ -107,8 +115,8 @@
       shortDesc: "Smoky Haitian vetiver & saddle leather",
       notes: "Black Pepper, Smoked Leather, Haitian Vetiver",
       size: "30ml",
-      price: 115,
-      oldPrice: 135,
+      price: 30240,
+      oldPrice: 37800,
       typeLabel: "EAU DE PARFUM",
       bottleStyle: "flacon",
       glassColor: "#C5A888",
@@ -129,8 +137,8 @@
       shortDesc: "Crisp Calabrian citrus & crushed basil",
       notes: "Calabrian Bergamot, Sweet Basil, Vetiver",
       size: "50ml",
-      price: 100,
-      oldPrice: 125,
+      price: 24500,
+      oldPrice: 35000,
       typeLabel: "EAU DE PARFUM",
       bottleStyle: "flacon",
       glassColor: "#755B40",
@@ -151,8 +159,8 @@
       shortDesc: "Full-size Oudh Imperial + Pure Attar + Bakhoor",
       notes: "Oudh Imperial 100ml, Sultan's Ruh Oudh 6ml, Royal Majlis Bakhoor",
       size: "3-Piece Trunk",
-      price: 336,
-      oldPrice: 395,
+      price: 88480,
+      oldPrice: 110600,
       typeLabel: "EXTRAIT DE PARFUM",
       bottleStyle: "flacon",
       glassColor: "#EDE6DA",
@@ -387,13 +395,28 @@
   /* ------------------------------------------------------------------------
      3. Product Card Template
      ------------------------------------------------------------------------ */
-  function renderProductCard(product) {
-    const priceHtml = product.oldPrice
-      ? `<span class="product-card__price-old">$${product.oldPrice}</span><span class="product-card__price">$${product.price}</span>`
-      : `<span class="product-card__price">$${product.price}</span>`;
+  function getDiscountPercent(product) {
+    if (!product || !product.oldPrice || product.oldPrice <= product.price) return 0;
+    return Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100);
+  }
 
+  function renderSaleBadge(product, className = "product-card__badge") {
+    const discountPct = getDiscountPercent(product);
+    return discountPct > 0
+      ? `<span class="${className}">SALE &bull; ${discountPct}% OFF</span>`
+      : "";
+  }
+
+  function renderPriceHtml(product) {
+    return product.oldPrice
+      ? `<span class="product-card__price-old">${formatPrice(product.oldPrice)}</span><span class="product-card__price">${formatPrice(product.price)}</span>`
+      : `<span class="product-card__price">${formatPrice(product.price)}</span>`;
+  }
+
+  function renderProductCard(product) {
     return `
       <article class="product-card" data-product-id="${escapeHtml(product.id)}">
+        ${renderSaleBadge(product)}
         <div class="product-card__visual">
           ${renderBottleSVG(product, { width: 120, height: 210 })}
         </div>
@@ -404,7 +427,7 @@
         <hr class="product-card__divider">
         <div class="product-card__meta">
           <span class="product-card__size">${escapeHtml(product.size)}</span>
-          <div class="product-card__price-wrap">${priceHtml}</div>
+          <div class="product-card__price-wrap">${renderPriceHtml(product)}</div>
         </div>
         <div class="product-card__actions">
           <button type="button" class="btn btn--secondary btn--sm" data-action="details" data-id="${escapeHtml(product.id)}">Details</button>
@@ -586,19 +609,28 @@
         }
         resultsEl.innerHTML = matches
           .map(
-            (p) => `
+            (p) => {
+              const oldPriceStr = p.oldPrice
+                ? `<span class="product-card__price-old">${formatPrice(p.oldPrice)}</span> `
+                : "";
+              const badgeStr = renderSaleBadge(p, "product-badge product-badge--sm");
+              return `
             <div class="search-result-row">
               <div>
-                <span class="eyebrow" style="font-size:10.5px;">${escapeHtml(p.eyebrow)}</span>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px;">
+                  <span class="eyebrow" style="font-size:10.5px;">${escapeHtml(p.eyebrow)}</span>
+                  ${badgeStr}
+                </div>
                 <strong style="font-family:var(--font-serif);font-size:22px;font-weight:500;">${escapeHtml(p.name)}</strong>
-                <div style="font-size:13.5px;color:var(--color-text-muted);">${escapeHtml(p.size)} • $${p.price}</div>
+                <div style="font-size:13.5px;color:var(--color-text-muted);">${escapeHtml(p.size)} • ${oldPriceStr}${formatPrice(p.price)}</div>
               </div>
               <div style="display:flex;gap:8px;">
                 <button type="button" class="btn btn--secondary btn--sm" data-action="details" data-id="${escapeHtml(p.id)}">Details</button>
                 <button type="button" class="btn btn--dark btn--sm" data-action="add-to-bag" data-id="${escapeHtml(p.id)}">Add</button>
               </div>
             </div>
-          `
+          `;
+            }
           )
           .join("");
       };
@@ -614,24 +646,23 @@
     const body = document.getElementById("product-modal-body");
     if (!product || !modal || !body) return;
 
-    const priceHtml = product.oldPrice
-      ? `<span class="product-card__price-old">$${product.oldPrice}</span> <span class="product-card__price">$${product.price}</span>`
-      : `<span class="product-card__price">$${product.price}</span>`;
-
     body.innerHTML = `
       <div class="product-modal__grid">
         <div class="product-modal__visual">
           ${renderBottleSVG(product, { width: 132, height: 224 })}
         </div>
         <div>
-          <span class="eyebrow">${escapeHtml(product.eyebrow)}</span>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span class="eyebrow">${escapeHtml(product.eyebrow)}</span>
+            ${renderSaleBadge(product, "product-badge")}
+          </div>
           <h2 id="product-modal-title" class="section-heading" style="font-size:38px;margin:8px 0 12px;">${escapeHtml(product.name)}</h2>
           <p style="color:var(--color-text-muted);margin-bottom:16px;">${escapeHtml(product.story)}</p>
           <p style="font-size:15px;margin-bottom:10px;"><strong>Olfactory Notes:</strong> ${escapeHtml(product.notes)}</p>
           <p style="font-size:15px;margin-bottom:10px;"><strong>Concentration:</strong> ${escapeHtml(product.typeLabel)} (${escapeHtml(product.size)})</p>
           <p style="font-size:15px;margin-bottom:20px;"><strong>Maceration &amp; Sillage:</strong> ${escapeHtml(product.maceration)} • ${escapeHtml(product.sillage)}</p>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--color-border);">
-            <div>${priceHtml}</div>
+            <div class="product-card__price-wrap">${renderPriceHtml(product)}</div>
             <button type="button" class="btn btn--dark" data-action="add-to-bag" data-id="${escapeHtml(product.id)}">Add to Bag</button>
           </div>
         </div>
@@ -941,13 +972,13 @@
           <span class="eyebrow">YOUR SHOPPING BAG</span>
           <h2 class="section-heading" style="font-size:34px;margin:10px 0 12px;">Your Bag Is Currently Empty</h2>
           <p style="color:var(--color-text-muted);margin-bottom:24px;">Explore our Grasse extraits and pure alcohol-free attars to begin your curation.</p>
-          <a href="shop.html" class="btn btn--primary">Explore Collection</a>
+          <a href="index.html" class="btn btn--primary">Explore Collection</a>
         </div>
       `;
-      if (subtotalEl) subtotalEl.textContent = "$0";
-      if (shippingEl) shippingEl.textContent = "$0";
-      if (totalEl) totalEl.textContent = "$0";
-      if (shippingBanner) shippingBanner.textContent = "Complimentary express shipping on orders over $150.";
+      if (subtotalEl) subtotalEl.textContent = formatPrice(0);
+      if (shippingEl) shippingEl.textContent = formatPrice(0);
+      if (totalEl) totalEl.textContent = formatPrice(0);
+      if (shippingBanner) shippingBanner.textContent = `Complimentary express shipping on orders over ${formatPrice(FREE_SHIPPING_THRESHOLD)}.`;
       return;
     }
 
@@ -957,13 +988,19 @@
         const product = PRODUCTS.find((p) => p.id === entry.id);
         if (!product) return "";
         subtotal += product.price * entry.qty;
+        const oldUnitStr = product.oldPrice
+          ? `<span class="product-card__price-old">${formatPrice(product.oldPrice)}</span> `
+          : "";
         return `
           <div class="cart-item" data-cart-row="${escapeHtml(product.id)}">
             <div>${renderBottleSVG(product, { width: 64, height: 112 })}</div>
             <div>
-              <span class="eyebrow" style="font-size:10.5px;">${escapeHtml(product.eyebrow)}</span>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px;">
+                <span class="eyebrow" style="font-size:10.5px;">${escapeHtml(product.eyebrow)}</span>
+                ${renderSaleBadge(product, "product-badge product-badge--sm")}
+              </div>
               <h3 class="cart-item__title">${escapeHtml(product.name)}</h3>
-              <p class="cart-item__meta">${escapeHtml(product.size)} • $${product.price} each</p>
+              <p class="cart-item__meta">${escapeHtml(product.size)} • ${oldUnitStr}${formatPrice(product.price)} each</p>
               <button type="button" style="font-size:12.5px;color:var(--color-text-muted);text-decoration:underline;margin-top:8px;" data-cart-remove="${escapeHtml(product.id)}">Remove</button>
             </div>
             <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
@@ -972,24 +1009,24 @@
                 <span>${entry.qty}</span>
                 <button type="button" aria-label="Increase quantity" data-cart-inc="${escapeHtml(product.id)}">+</button>
               </div>
-              <strong style="font-size:20px;">$${product.price * entry.qty}</strong>
+              <strong style="font-size:20px;">${formatPrice(product.price * entry.qty)}</strong>
             </div>
           </div>
         `;
       })
       .join("");
 
-    const qualifiesFreeShipping = subtotal >= 150;
-    const shippingFee = qualifiesFreeShipping ? 0 : 18;
+    const qualifiesFreeShipping = subtotal >= FREE_SHIPPING_THRESHOLD;
+    const shippingFee = qualifiesFreeShipping ? 0 : STANDARD_SHIPPING_FEE;
     const total = subtotal + shippingFee;
 
-    if (subtotalEl) subtotalEl.textContent = `$${subtotal}`;
-    if (shippingEl) shippingEl.textContent = qualifiesFreeShipping ? "Complimentary" : `$${shippingFee}`;
-    if (totalEl) totalEl.textContent = `$${total}`;
+    if (subtotalEl) subtotalEl.textContent = formatPrice(subtotal);
+    if (shippingEl) shippingEl.textContent = qualifiesFreeShipping ? "Complimentary" : formatPrice(shippingFee);
+    if (totalEl) totalEl.textContent = formatPrice(total);
     if (shippingBanner) {
       shippingBanner.textContent = qualifiesFreeShipping
         ? "Your order qualifies for Complimentary Express Shipping & a 2ml Artisanal Sample."
-        : `Add $${150 - subtotal} more to unlock Complimentary Express Shipping (over $150).`;
+        : `Add ${formatPrice(FREE_SHIPPING_THRESHOLD - subtotal)} more to unlock Complimentary Express Shipping (over ${formatPrice(FREE_SHIPPING_THRESHOLD)}).`;
     }
 
     itemsContainer.querySelectorAll("[data-cart-inc]").forEach((btn) => {
