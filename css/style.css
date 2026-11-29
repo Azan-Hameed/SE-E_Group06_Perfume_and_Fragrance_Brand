@@ -939,6 +939,7 @@ section[id] {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 20px;
 }
@@ -946,26 +947,31 @@ section[id] {
 .product-card__size {
   font-size: 14px;
   color: var(--color-text-muted);
+  white-space: nowrap;
 }
 
 .product-card__price-wrap {
   display: flex;
   align-items: baseline;
+  justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .product-card__price-old {
-  font-size: 16px;
+  font-size: 15px;
   color: var(--color-text-muted);
   text-decoration: line-through;
+  white-space: nowrap;
 }
 
 .product-card__price {
   font-family: var(--font-sans);
-  font-size: 26px;
+  font-size: 22px;
   font-weight: 600;
   line-height: 1;
   color: var(--color-ink);
+  white-space: nowrap;
 }
 
 .product-card__actions {
