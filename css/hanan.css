@@ -1179,3 +1179,42 @@
     padding: 32px 18px;
   }
 }
+
+/* ==========================================================================
+   MAISON ZAYN — Contact Hero Banner & Header Nav Spacing (Hanan / 26i-3238)
+   ========================================================================== */
+
+/* Hero Banner: Warm luxury cream (#f8f5ef), subtle gold bottom border (1px solid #e5dccb), dark charcoal text (#1a1a1a) */
+.contact-hero,
+.page-banner.contact-hero {
+  background: #f8f5ef;
+  border-bottom: 1px solid #e5dccb;
+  color: #1a1a1a;
+}
+
+.contact-hero::before {
+  background: radial-gradient(circle, rgba(193, 154, 79, 0.12) 0%, rgba(193, 154, 79, 0) 70%);
+}
+
+.contact-hero .page-banner__title,
+.contact-hero h1 {
+  color: #1a1a1a;
+}
+
+.contact-hero .page-banner__desc,
+.contact-hero p {
+  color: #1a1a1a;
+}
+
+/* Navbar search icon spacing fix to prevent touching CONTACT */
+.site-header .header-actions,
+.site-header .nav-icons,
+.navbar .nav-icons,
+header .nav-icons {
+  margin-left: 1.25rem;
+}
+
+.site-header [data-search-open],
+.site-header .nav-search-btn {
+  margin-left: 0.25rem;
+}
