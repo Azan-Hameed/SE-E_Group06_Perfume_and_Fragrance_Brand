@@ -715,3 +715,467 @@
     padding: 26px 20px;
   }
 }
+
+
+/* ==========================================================================
+   MAISON ZAYN — Contact the Atelier Styles (Hanan / 26i-3238)
+   Two-column layout: Islamabad / Lahore boutique salon dossier & validated inquiry form
+   ========================================================================== */
+
+.contact-section-header {
+  margin-bottom: 36px;
+}
+
+/* Boutiques Column (Left) */
+.contact-boutiques-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.contact-salon-card {
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: 26px 28px;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.contact-salon-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-gold);
+  box-shadow: 0 14px 34px rgba(26, 23, 20, 0.08);
+}
+
+.contact-salon-card__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 12px;
+}
+
+.contact-salon-card__badge {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--color-gold);
+}
+
+.contact-salon-card__city {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.contact-detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-detail-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--color-ink);
+}
+
+.contact-detail-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--color-gold);
+  margin-top: 2px;
+}
+
+.contact-detail-text {
+  flex: 1;
+}
+
+.contact-detail-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-text-muted);
+  margin-bottom: 2px;
+}
+
+.contact-detail-link {
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.contact-detail-link:hover,
+.contact-detail-link:focus-visible {
+  color: var(--color-gold);
+  text-decoration: underline;
+}
+
+.contact-salon-card__note {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--color-border);
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.contact-salon-card__note svg {
+  width: 14px;
+  height: 14px;
+  color: var(--color-gold);
+  flex-shrink: 0;
+}
+
+/* VIP Direct Concierge Card */
+.contact-concierge-card {
+  background: linear-gradient(145deg, #1f1b17 0%, #151310 100%);
+  border: 1px solid rgba(193, 154, 79, 0.35);
+  border-radius: var(--radius-card);
+  padding: 26px 28px;
+  color: #f7f5f0;
+}
+
+.contact-concierge-card__eyebrow {
+  color: var(--color-gold-light);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.contact-concierge-card__title {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 500;
+  color: #ffffff;
+  margin-bottom: 10px;
+}
+
+.contact-concierge-card__desc {
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.78);
+  margin-bottom: 18px;
+}
+
+.contact-concierge-channels {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.contact-concierge-channel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  text-decoration: none;
+  color: #f7f5f0;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.contact-concierge-channel:hover {
+  background-color: rgba(193, 154, 79, 0.18);
+  border-color: var(--color-gold);
+  color: #ffffff;
+}
+
+.contact-concierge-channel span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.contact-concierge-channel svg {
+  width: 16px;
+  height: 16px;
+  color: var(--color-gold);
+}
+
+.contact-concierge-channel__action {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-gold-light);
+  font-weight: 500;
+}
+
+/* Inquiry Form Card (Right Column) */
+.contact-form-card {
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  padding: 40px 36px;
+  box-shadow: 0 16px 40px rgba(26, 23, 20, 0.04);
+}
+
+.contact-form-card__title {
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 3.2vw, 38px);
+  font-weight: 500;
+  color: var(--color-ink);
+  line-height: 1.15;
+  margin: 6px 0 10px;
+}
+
+.contact-form-card__desc {
+  font-size: 15px;
+  color: var(--color-text-muted);
+  line-height: 1.55;
+  margin-bottom: 26px;
+}
+
+.contact-form-group {
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.contact-form-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-ink);
+  margin-bottom: 8px;
+}
+
+.contact-form-label .required {
+  color: #a93226;
+  margin-left: 2px;
+}
+
+.contact-form__input,
+.contact-form__select,
+.contact-form__textarea {
+  width: 100%;
+  background-color: var(--color-cream);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-btn);
+  padding: 13px 16px;
+  font-size: 15px;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.contact-form__input::placeholder,
+.contact-form__textarea::placeholder {
+  color: #8c8275;
+  font-size: 14.5px;
+}
+
+.contact-form__select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B635A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 14px;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+.contact-form__input:focus,
+.contact-form__select:focus,
+.contact-form__textarea:focus {
+  outline: none;
+  border-color: var(--color-gold);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(193, 154, 79, 0.22);
+}
+
+.contact-form__input.is-invalid,
+.contact-form__select.is-invalid,
+.contact-form__textarea.is-invalid {
+  border-color: #a93226;
+  background-color: #fff9f9;
+  box-shadow: 0 0 0 3px rgba(169, 50, 38, 0.15);
+}
+
+.contact-form__error {
+  display: none;
+  font-size: 13px;
+  color: #a93226;
+  margin-top: 6px;
+  padding-left: 2px;
+}
+
+.contact-form__error.is-visible {
+  display: block;
+  animation: contactFadeIn 0.2s ease;
+}
+
+.contact-form__help {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  margin-top: 5px;
+  padding-left: 2px;
+}
+
+.contact-submit-btn {
+  width: 100%;
+  padding: 16px 28px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-top: 10px;
+}
+
+.contact-form-card__privacy {
+  margin-top: 18px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* Confirmation Success Panel */
+.contact-confirmation {
+  background-color: var(--color-cream);
+  border: 1px solid var(--color-gold);
+  border-radius: var(--radius-card);
+  padding: 40px 32px;
+  text-align: center;
+  animation: contactFadeIn 0.35s ease;
+}
+
+.contact-confirmation__badge {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  background-color: var(--color-gold);
+  color: var(--color-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 24px rgba(193, 154, 79, 0.3);
+}
+
+.contact-confirmation__title {
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 500;
+  color: var(--color-ink);
+  margin: 8px 0 12px;
+}
+
+.contact-confirmation__ticket {
+  display: inline-block;
+  padding: 9px 22px;
+  background-color: rgba(193, 154, 79, 0.18);
+  border: 1px dashed var(--color-gold);
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--color-ink);
+  margin-bottom: 22px;
+}
+
+.contact-confirmation__desc {
+  font-size: 15px;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+  max-width: 520px;
+  margin: 0 auto 24px;
+}
+
+.contact-confirmation__dossier {
+  text-align: left;
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 20px 24px;
+  max-width: 520px;
+  margin: 0 auto 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.contact-dossier-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13.5px;
+  border-bottom: 1px solid rgba(26, 23, 20, 0.06);
+  padding-bottom: 8px;
+}
+
+.contact-dossier-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.contact-dossier-label {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+  font-size: 11.5px;
+}
+
+.contact-dossier-val {
+  font-weight: 500;
+  color: var(--color-ink);
+  text-align: right;
+  word-break: break-word;
+}
+
+@keyframes contactFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 991px) {
+  .contact-form-card {
+    padding: 32px 24px;
+  }
+}
+
+@media (max-width: 767px) {
+  .contact-salon-card {
+    padding: 22px 20px;
+  }
+
+  .contact-concierge-card {
+    padding: 22px 20px;
+  }
+
+  .contact-form-card {
+    padding: 26px 18px;
+  }
+
+  .contact-confirmation {
+    padding: 32px 18px;
+  }
+}
