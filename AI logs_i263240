@@ -384,7 +384,58 @@ Session logs (For third and fourth commit)
       html, index.html, index.html#hero-spotlight, and cart-checkout.html.    
                                                                               
                                                                               
-  js/main.js                                                                  
+  js/main.js  
+
+
+
+Sessionn 3( To add sales )
+
+ Thought for 1m 40s (Initial view suggested a styling or layout flaw in the...)
+● Ran 2 commands (rg -n "new-sale|new_...: failed · Get-ChildItem -Recur...)
+● Explored 1 file (new-sale.html)
+… 25 more actions (13 reads, 3 edits, 9 commands: 1 failed) …
+● Edited 2 files (main.js, style.css)
+● Ran 5 commands (+2 · @' const fs = requir... · git diff) (ctrl+o to expand)
+
+  Updated the sale pricing and visibility across every product view so the 20%
+  and 30% discounts display clearly on new-sale.html and all shared product   
+  views.                                                                      
+                                                                              
+  Changes Made                                                                
+                                                                              
+  • 20% & 30% Sale Pricing in js/main.js:115-170:                             
+      • vetiver-cuir: PKR 37,800 → PKR 30,240 (20% OFF)                       
+      • bergamote-sauvage: PKR 35,000 → PKR 24,500 (30% OFF)                  
+      • la-collection-royale-trunk: PKR 110,600 → PKR 88,480 (20% OFF)        
+  • Sale Badges & Strikethrough Prices Across Views in js/main.js:398-437:    
+      • Added getDiscountPercent, renderSaleBadge, and renderPriceHtml helpers.
+      • Displayed a SALE • 20% OFF / SALE • 30% OFF badge alongside the       
+      original and discounted prices in:                                      
+          • Product cards (renderProductCard — used by new-sale.html,         
+          index.html, men.html, shop.html, and other collection grids)        
+          • Global search results (ensureModals)                              
+          • Product detail modal (openProductModal)                           
+          • Shopping bag items (renderCartPage)                               
+                                                                              
+  • Badge Styling in css/style.css:869-910:                                   
+      • Added position: relative on .product-card and styled .product-        
+      card__badge, .product-badge, and .product-badge--sm using the existing -
+      -color-ink, --color-gold, and --color-gold-light design tokens.         
+                                                                              
+                                                                              
+  Verification                                                                
+                                                                              
+  • Checked JS syntax with node -c js/main.js (passed).                       
+  • Evaluated js/main.js against a mocked DOM in Node for the #new-sale-grid  
+  items, product detail modal, and cart view:                                 
+      • Grid badges output: SALE • 20% OFF, SALE • 30% OFF, SALE • 20% OFF    
+      with prices PKR 37,800 / PKR 30,240, PKR 35,000 / PKR 24,500, and PKR   
+      110,600 / PKR 88,480.                                                   
+      • Modal badge for vetiver-cuir: SALE • 20% OFF; cart badge for          
+      bergamote-sauvage: SALE • 30% OFF (PKR 29,540 total with PKR 5,040      
+      shipping).                                                              
+      • Note: Verified via Node DOM simulation; not visually opened in a      
+      browser.  
                                                                               
   • Step 36 (14:14:38+05:00, completed 14:16:00+05:00, line 952, +1/-1)       
       • Changed the empty shopping bag Explore Collection button link from    
