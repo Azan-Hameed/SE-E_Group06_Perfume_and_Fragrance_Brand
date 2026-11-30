@@ -1,0 +1,46 @@
+Searches across the workspace for $, USD, price, total, subtotal, shipping, 150, and data-price found 0 matches for USD or data-price. Note that index.html, shop.html, and cart-checkout.html are not currently present in this repository.
+
+1. Your Pages & Blocks
+faq-shipping.html
+Line 20 (shared announcement bar markup): COMPLIMENTARY EXPRESS SHIPPING ON ORDERS OVER $150 —
+Line 181 (your FAQ body): We offer <strong>complimentary express shipping on orders over $150</strong>.
+new-sale.html
+Line 20 (shared announcement bar markup): COMPLIMENTARY EXPRESS SHIPPING ON ORDERS OVER $150 —
+Lines 175–176: Sort dropdown options price-asc / price-desc.
+Lines 187–204: #new-arrivals-grid and #archive-sale-grid use data-product-ids and do not hardcode prices or data-price in HTML — they are populated by the shared section of js/main.js.
+login.html
+Line 20 (shared announcement bar markup): COMPLIMENTARY EXPRESS SHIPPING ON ORDERS OVER $150 —
+Login/signup/reset content has no price or $ references.
+js/main.js (/* ===== PAGE: NEW-SALE ===== */)
+Lines 1397–1401: stampCards reads .product-card__price text via parseFloat(priceEl.textContent.replace(/[^0-9.]/g, "")) into card.dataset.priceValue. (Important: "Rs. 40,500" contains a period in "Rs.", which would turn into ".40500" -> 0.405 unless stampCards reads a numeric data-price attribute.)
+Lines 1409–1414: sortGrid sorts by card.dataset.priceValue.
+PAGE: LOGIN (lines 1093–1373) and PAGE: FAQ-SHIPPING (lines 1463–1502) have no price or currency logic.
+css/style.css (PAGE: LOGIN, PAGE: NEW-SALE, PAGE: FAQ-SHIPPING)
+No price or currency references.
+2. Shared Files / Shared Sections (Not exclusively yours)
+js/main.js
+Lines 22–23, 44–45, 66–67, 88–89, 110–111, 132–133, 154–155: PRODUCTS array stores USD price and oldPrice (145, 115, 120, 110, 115/135, 100/125, 336/395).
+Lines 391–393: renderProductCard formats $${product.oldPrice} and $${product.price} (used to render new-sale.html cards).
+Line 420: Cart storage key is "maison_zayn_cart_v1" (not "maisonzayn_cart"). addToCart stores { id, qty }.
+Line 594: Global search modal displays $${p.price}.
+Lines 617–619: openProductModal ("Details" modal) displays $${product.oldPrice} and $${product.price}.
+Lines 748–751: initShopPage sorts PRODUCTS by price.
+Lines 947–950, 959, 966, 975, 982–992: renderCartPage calculates subtotal, shippingFee (subtotal >= 150 ? 0 : 18), total, and formats all values with $ and $150.
+css/style.css
+Styling only (.product-card__price-wrap, .product-card__price-old, .product-card__price, .cart-summary__total).
+3. Teammate Files (Will NOT be modified)
+unisex.html
+Line 21: Announcement bar still shows $150.
+Line 195: #notesModalPrice placeholder.
+js/unisex.js
+Line 8: Uses CART_KEY = "maison_zayn_cart_v1" and pushes price + currency: "PKR" (lines 236–237).
+Lines 16, 35, 54, 73, 92, 111: Prices already in PKR (19500–28500).
+Lines 141–143, 288, 363: Local formatPKR formats as PKR 28,500 (not Rs.).
+css/hanan.css and docs/ai-logs/26i-3238/session-01.md
+CSS price class styling and session log notes only.
+Please Confirm Before I Edit
+Announcement bar on your 3 pages (login.html, new-sale.html, faq-shipping.html line 20): Should I update $150 to Rs. 42,000 (or render it via formatPKR(42000) in JS so "Rs." is not hardcoded in HTML) on your three pages while leaving unisex.html untouched?
+Shared js/main.js vs. page-only block: Since new-sale.html renders its cards, Details modal, Search modal, and Cart via the shared PRODUCTS, renderProductCard, openProductModal, and renderCartPage in js/main.js:
+Option A: Update shared PRODUCTS prices, renderProductCard (adding data-price), openProductModal, search modal, and renderCartPage (with Rs. 42,000 shipping threshold and cart currency check) in js/main.js alongside your /* ===== CURRENCY: PKR ===== */ block.
+Option B: Leave shared parts of js/main.js untouched and override/re-render only #new-arrivals-grid and #archive-sale-grid inside /* ===== PAGE: NEW-SALE ===== */ (note: the shared Details modal, global Search modal, and Cart page would continue showing $ from PRODUCTS).
+Cart key check: Confirm clearing/migrating old non-PKR entries in maison_zayn_cart_v1 (and checking maisonzayn_cart if present) so no old USD values can leak into the bag.
