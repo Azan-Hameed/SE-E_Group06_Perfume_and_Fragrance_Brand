@@ -17,6 +17,11 @@ Google Form:  https://docs.google.com/forms/d/e/1FAIpQLSfuvgrwK_xKWnuXQ0Dzw8tHfS
 | Query Form | Customer Support | Contact | Abdul Hanan |
 | Full fragrance catalog & gift sets inventory | Catalog | Shop All + Gift Sets | Abubakar(3253) |
 | Store locator & flagship branches | Navigation & Info | Branches | Abubakar(3253) |
+| Scent Finder quiz with preference scoring | Interactive | Scent Finder | Muhammad Shaheer Yasin |
+| Category filters and price/name sorting | Filtering | Women | Muhammad Shaheer Yasin |
+| Add to Bag and Details modal | E-commerce | Women | Muhammad Shaheer Yasin |
+| Keyword search by name or notes | Search | Search | Muhammad Shaheer Yasin |
+| Searchable, expandable FAQ | Information | FAQ | Muhammad Shaheer Yasin |
 | TBD | TBD | TBD | TBD |
 
 ## Contribution Table
@@ -26,5 +31,5 @@ Google Form:  https://docs.google.com/forms/d/e/1FAIpQLSfuvgrwK_xKWnuXQ0Dzw8tHfS
 | Azan Hameed | i263240 | Home + Sales + Men | Hyperlinks for other pages and basic inventory |
 | Abdul Hanan | i263238 | Unisex + Cart + Contact | Product collection inventory with shopping bag features like displaying total cost and quantity, and Contact page for query |
 | Abubakar | i263253 | Shop All + Gift Sets + Branches | Full fragrance catalog inventory, curated gift sets collection, and flagship branches directory |
-| TBD | TBD | TBD | TBD |
+| Muhammad Shaheer Yasin | i263281 | Scent Finder + Women + FAQ | Scent quiz, filters and sorting, keyword search, FAQ search and accordion, PKR shipping estimator |
 | TBD | TBD | TBD | TBD |
