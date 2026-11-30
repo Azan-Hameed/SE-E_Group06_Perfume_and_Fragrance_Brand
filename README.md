@@ -1,7 +1,7 @@
 # Perfume_and_Fragrance_Brand
 ## About My Branch
 
-**Branch:** `your-branch-name`
+**Branch:** `i263281
 **Author:** Muhammad Shaheer Yasin (i263281)
 **Course:** CL-1002 / ICT Project, FAST NUCES Islamabad
 
@@ -18,9 +18,8 @@
 - `docs/ai-logs/26i-3281/`: AI session logs
 
 ### Key Work and Changes
-- Converted all prices from USD to PKR (`PKR 31,789` format) in `main.js`, `search.js` and `women.js`.
-- Set free shipping to PKR 41,465 and the standard shipping fee to PKR 4,976.
+- Converted all prices from USD to PKR in `main.js`, `search.js` and `women.js`.
 - Added filtering, sorting, keyword search and the shipping cost estimator.
 
 ### How to Run
-Open any `.html` file in a browser. No installation is needed.
+Open any `.html` file in a browser.
