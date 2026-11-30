@@ -1,6 +1,7 @@
 # Maison Zayn — Perfume and Fragrance Brand
 
 ## Theme
+Theme # 7 Perfume and Fragrance brand
 ## Links 
 Live website Link: https://azan-hameed.github.io/SE-E_Group06_Perfume_and_Fragrance_Brand/
 Google Form:  https://docs.google.com/forms/d/e/1FAIpQLSfuvgrwK_xKWnuXQ0Dzw8tHfSe2FMfCwjWUCjNM74FU3-l5KA/viewform
