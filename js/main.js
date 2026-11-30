@@ -5,6 +5,14 @@
 (function () {
   "use strict";
 
+  const CURRENCY_CODE = "PKR";
+  const FREE_SHIPPING_THRESHOLD = 42000;
+  const STANDARD_SHIPPING_FEE = 5040;
+
+  function formatPrice(amount) {
+    return `${CURRENCY_CODE} ${Number(amount).toLocaleString("en-US")}`;
+  }
+
   /* ------------------------------------------------------------------------
      1. Product Catalog
      ------------------------------------------------------------------------ */
@@ -19,7 +27,7 @@
       shortDesc: "Smoked Cambodian agarwood & Kashmiri saffron",
       notes: "Kashmiri Saffron, Damask Rose, Aged Cambodian Oudh",
       size: "30ml",
-      price: 40082,
+      price: 40600,
       oldPrice: null,
       typeLabel: "EXTRAIT DE PARFUM",
       bottleStyle: "flacon",
@@ -41,7 +49,7 @@
       shortDesc: "Creamy Mysore sandalwood & iris butter",
       notes: "Guatemalan Cardamom, Florentine Iris, Mysore Sandalwood",
       size: "30ml",
-      price: 31789,
+      price: 32200,
       oldPrice: null,
       typeLabel: "EAU DE PARFUM",
       bottleStyle: "flacon",
@@ -63,7 +71,7 @@
       shortDesc: "Dewy centifolia rose & white peach nectar",
       notes: "Lychee, Rose de Mai, Madagascar Vanilla",
       size: "30ml",
-      price: 33172,
+      price: 33600,
       oldPrice: null,
       typeLabel: "EAU DE PARFUM",
       bottleStyle: "flacon",
@@ -85,7 +93,7 @@
       shortDesc: "Second-skin molecular musk & white iris",
       notes: "Aldehydes, White Iris, Silk Musk",
       size: "30ml",
-      price: 30407,
+      price: 30800,
       oldPrice: null,
       typeLabel: "EAU DE PARFUM",
       bottleStyle: "flacon",
@@ -107,8 +115,8 @@
       shortDesc: "Smoky Haitian vetiver & saddle leather",
       notes: "Black Pepper, Smoked Leather, Haitian Vetiver",
       size: "30ml",
-      price: 31789,
-      oldPrice: 37318,
+      price: 30240,
+      oldPrice: 37800,
       typeLabel: "EAU DE PARFUM",
       bottleStyle: "flacon",
       glassColor: "#C5A888",
@@ -129,8 +137,8 @@
       shortDesc: "Crisp Calabrian citrus & crushed basil",
       notes: "Calabrian Bergamot, Sweet Basil, Vetiver",
       size: "50ml",
-      price: 27643,
-      oldPrice: 34554,
+      price: 24500,
+      oldPrice: 35000,
       typeLabel: "EAU DE PARFUM",
       bottleStyle: "flacon",
       glassColor: "#755B40",
@@ -151,8 +159,8 @@
       shortDesc: "Full-size Oudh Imperial + Pure Attar + Bakhoor",
       notes: "Oudh Imperial 100ml, Sultan's Ruh Oudh 6ml, Royal Majlis Bakhoor",
       size: "3-Piece Trunk",
-      price: 92880,
-      oldPrice: 109190,
+      price: 88480,
+      oldPrice: 110600,
       typeLabel: "EXTRAIT DE PARFUM",
       bottleStyle: "flacon",
       glassColor: "#EDE6DA",
@@ -384,21 +392,31 @@
       .replace(/"/g, "&quot;");
   }
 
-  /* Formats a number as Pakistani Rupees, e.g. 31789 -> "PKR 31,789" */
-  function formatPKR(amount) {
-    return "PKR " + Math.round(Number(amount) || 0).toLocaleString("en-PK");
-  }
-
   /* ------------------------------------------------------------------------
      3. Product Card Template
      ------------------------------------------------------------------------ */
-  function renderProductCard(product) {
-    const priceHtml = product.oldPrice
-      ? `<span class="product-card__price-old">${formatPKR(product.oldPrice)}</span><span class="product-card__price">${formatPKR(product.price)}</span>`
-      : `<span class="product-card__price">${formatPKR(product.price)}</span>`;
+  function getDiscountPercent(product) {
+    if (!product || !product.oldPrice || product.oldPrice <= product.price) return 0;
+    return Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100);
+  }
 
+  function renderSaleBadge(product, className = "product-card__badge") {
+    const discountPct = getDiscountPercent(product);
+    return discountPct > 0
+      ? `<span class="${className}">SALE &bull; ${discountPct}% OFF</span>`
+      : "";
+  }
+
+  function renderPriceHtml(product) {
+    return product.oldPrice
+      ? `<span class="product-card__price-old">${formatPrice(product.oldPrice)}</span><span class="product-card__price">${formatPrice(product.price)}</span>`
+      : `<span class="product-card__price">${formatPrice(product.price)}</span>`;
+  }
+
+  function renderProductCard(product) {
     return `
       <article class="product-card" data-product-id="${escapeHtml(product.id)}">
+        ${renderSaleBadge(product)}
         <div class="product-card__visual">
           ${renderBottleSVG(product, { width: 120, height: 210 })}
         </div>
@@ -409,7 +427,7 @@
         <hr class="product-card__divider">
         <div class="product-card__meta">
           <span class="product-card__size">${escapeHtml(product.size)}</span>
-          <div class="product-card__price-wrap">${priceHtml}</div>
+          <div class="product-card__price-wrap">${renderPriceHtml(product)}</div>
         </div>
         <div class="product-card__actions">
           <button type="button" class="btn btn--secondary btn--sm" data-action="details" data-id="${escapeHtml(product.id)}">Details</button>
@@ -437,6 +455,7 @@
   function saveCart(cart) {
     localStorage.setItem(CART_KEY, JSON.stringify(cart));
     updateCartBadge(true);
+    window.dispatchEvent(new CustomEvent("mz:cart-updated", { detail: { cart } }));
   }
 
   function addToCart(productId, qty = 1) {
@@ -445,9 +464,20 @@
     const cart = getCart();
     const existing = cart.find((item) => item.id === productId);
     if (existing) {
-      existing.qty += qty;
+      existing.qty = (Number(existing.qty) || 0) + qty;
+      if (!existing.name) existing.name = product.name;
+      if (!existing.price) existing.price = product.price;
+      if (!existing.currency) existing.currency = "PKR";
+      if (!existing.size) existing.size = product.size;
     } else {
-      cart.push({ id: productId, qty });
+      cart.push({
+        id: productId,
+        name: product.name,
+        price: product.price,
+        currency: "PKR",
+        size: product.size,
+        qty
+      });
     }
     saveCart(cart);
     showToast("Added to your bag");
@@ -457,9 +487,9 @@
   }
 
   function updateCartBadge(bump = false) {
-    const cart = getCart().filter((item) => PRODUCTS.some((p) => p.id === item.id));
-    const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
-    document.querySelectorAll("[data-cart-badge]").forEach((badge) => {
+    const cart = getCart().filter((item) => item && item.id && Number(item.qty) > 0);
+    const totalCount = cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+    document.querySelectorAll("[data-cart-badge], [data-bag-count]").forEach((badge) => {
       badge.textContent = String(totalCount);
       if (bump) {
         badge.classList.remove("is-bumped");
@@ -515,9 +545,12 @@
       document.body.style.overflow = open ? "hidden" : "";
     }
 
-    if (openBtn) openBtn.addEventListener("click", () => setDrawer(true));
-    if (closeBtn) closeBtn.addEventListener("click", () => setDrawer(false));
-    if (backdrop) backdrop.addEventListener("click", () => setDrawer(false));
+    if (drawer && drawer.dataset.mzDrawerBound !== "true") {
+      drawer.dataset.mzDrawerBound = "true";
+      if (openBtn) openBtn.addEventListener("click", () => setDrawer(true));
+      if (closeBtn) closeBtn.addEventListener("click", () => setDrawer(false));
+      if (backdrop) backdrop.addEventListener("click", () => setDrawer(false));
+    }
 
     // Newsletter validation
     document.querySelectorAll("[data-newsletter-form]").forEach((form) => {
@@ -571,6 +604,9 @@
           <h2 id="search-modal-title" class="section-heading" style="font-size:34px;margin:8px 0 18px;">Search Creations &amp; Notes</h2>
           <input id="global-search-input" type="search" class="form-input" style="width:100%;" placeholder="Search Oudh, Rose Ispahan, Saffron, Attar…" aria-label="Search fragrances and notes">
           <div id="global-search-results" class="search-results"></div>
+          <div style="margin-top:16px;text-align:right;">
+            <a href="search.html" class="category-card__cta">Open Full Archive Search</a>
+          </div>
         </div>
       `;
       document.body.appendChild(searchModal);
@@ -591,19 +627,28 @@
         }
         resultsEl.innerHTML = matches
           .map(
-            (p) => `
+            (p) => {
+              const oldPriceStr = p.oldPrice
+                ? `<span class="product-card__price-old">${formatPrice(p.oldPrice)}</span> `
+                : "";
+              const badgeStr = renderSaleBadge(p, "product-badge product-badge--sm");
+              return `
             <div class="search-result-row">
               <div>
-                <span class="eyebrow" style="font-size:10.5px;">${escapeHtml(p.eyebrow)}</span>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px;">
+                  <span class="eyebrow" style="font-size:10.5px;">${escapeHtml(p.eyebrow)}</span>
+                  ${badgeStr}
+                </div>
                 <strong style="font-family:var(--font-serif);font-size:22px;font-weight:500;">${escapeHtml(p.name)}</strong>
-                <div style="font-size:13.5px;color:var(--color-text-muted);">${escapeHtml(p.size)} • ${formatPKR(p.price)}</div>
+                <div style="font-size:13.5px;color:var(--color-text-muted);">${escapeHtml(p.size)} • ${oldPriceStr}${formatPrice(p.price)}</div>
               </div>
               <div style="display:flex;gap:8px;">
                 <button type="button" class="btn btn--secondary btn--sm" data-action="details" data-id="${escapeHtml(p.id)}">Details</button>
                 <button type="button" class="btn btn--dark btn--sm" data-action="add-to-bag" data-id="${escapeHtml(p.id)}">Add</button>
               </div>
             </div>
-          `
+          `;
+            }
           )
           .join("");
       };
@@ -619,24 +664,23 @@
     const body = document.getElementById("product-modal-body");
     if (!product || !modal || !body) return;
 
-    const priceHtml = product.oldPrice
-      ? `<span class="product-card__price-old">${formatPKR(product.oldPrice)}</span> <span class="product-card__price">${formatPKR(product.price)}</span>`
-      : `<span class="product-card__price">${formatPKR(product.price)}</span>`;
-
     body.innerHTML = `
       <div class="product-modal__grid">
         <div class="product-modal__visual">
           ${renderBottleSVG(product, { width: 132, height: 224 })}
         </div>
         <div>
-          <span class="eyebrow">${escapeHtml(product.eyebrow)}</span>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span class="eyebrow">${escapeHtml(product.eyebrow)}</span>
+            ${renderSaleBadge(product, "product-badge")}
+          </div>
           <h2 id="product-modal-title" class="section-heading" style="font-size:38px;margin:8px 0 12px;">${escapeHtml(product.name)}</h2>
           <p style="color:var(--color-text-muted);margin-bottom:16px;">${escapeHtml(product.story)}</p>
           <p style="font-size:15px;margin-bottom:10px;"><strong>Olfactory Notes:</strong> ${escapeHtml(product.notes)}</p>
           <p style="font-size:15px;margin-bottom:10px;"><strong>Concentration:</strong> ${escapeHtml(product.typeLabel)} (${escapeHtml(product.size)})</p>
           <p style="font-size:15px;margin-bottom:20px;"><strong>Maceration &amp; Sillage:</strong> ${escapeHtml(product.maceration)} • ${escapeHtml(product.sillage)}</p>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:16px;border-top:1px solid var(--color-border);">
-            <div>${priceHtml}</div>
+            <div class="product-card__price-wrap">${renderPriceHtml(product)}</div>
             <button type="button" class="btn btn--dark" data-action="add-to-bag" data-id="${escapeHtml(product.id)}">Add to Bag</button>
           </div>
         </div>
@@ -946,13 +990,13 @@
           <span class="eyebrow">YOUR SHOPPING BAG</span>
           <h2 class="section-heading" style="font-size:34px;margin:10px 0 12px;">Your Bag Is Currently Empty</h2>
           <p style="color:var(--color-text-muted);margin-bottom:24px;">Explore our Grasse extraits and pure alcohol-free attars to begin your curation.</p>
-          <a href="shop.html" class="btn btn--primary">Explore Collection</a>
+          <a href="index.html" class="btn btn--primary">Explore Collection</a>
         </div>
       `;
-      if (subtotalEl) subtotalEl.textContent = "PKR 0";
-      if (shippingEl) shippingEl.textContent = "PKR 0";
-      if (totalEl) totalEl.textContent = "PKR 0";
-      if (shippingBanner) shippingBanner.textContent = "Complimentary express shipping on orders over PKR 41,465.";
+      if (subtotalEl) subtotalEl.textContent = formatPrice(0);
+      if (shippingEl) shippingEl.textContent = formatPrice(0);
+      if (totalEl) totalEl.textContent = formatPrice(0);
+      if (shippingBanner) shippingBanner.textContent = `Complimentary express shipping on orders over ${formatPrice(FREE_SHIPPING_THRESHOLD)}.`;
       return;
     }
 
@@ -962,13 +1006,19 @@
         const product = PRODUCTS.find((p) => p.id === entry.id);
         if (!product) return "";
         subtotal += product.price * entry.qty;
+        const oldUnitStr = product.oldPrice
+          ? `<span class="product-card__price-old">${formatPrice(product.oldPrice)}</span> `
+          : "";
         return `
           <div class="cart-item" data-cart-row="${escapeHtml(product.id)}">
             <div>${renderBottleSVG(product, { width: 64, height: 112 })}</div>
             <div>
-              <span class="eyebrow" style="font-size:10.5px;">${escapeHtml(product.eyebrow)}</span>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px;">
+                <span class="eyebrow" style="font-size:10.5px;">${escapeHtml(product.eyebrow)}</span>
+                ${renderSaleBadge(product, "product-badge product-badge--sm")}
+              </div>
               <h3 class="cart-item__title">${escapeHtml(product.name)}</h3>
-              <p class="cart-item__meta">${escapeHtml(product.size)} • ${formatPKR(product.price)} each</p>
+              <p class="cart-item__meta">${escapeHtml(product.size)} • ${oldUnitStr}${formatPrice(product.price)} each</p>
               <button type="button" style="font-size:12.5px;color:var(--color-text-muted);text-decoration:underline;margin-top:8px;" data-cart-remove="${escapeHtml(product.id)}">Remove</button>
             </div>
             <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
@@ -977,26 +1027,24 @@
                 <span>${entry.qty}</span>
                 <button type="button" aria-label="Increase quantity" data-cart-inc="${escapeHtml(product.id)}">+</button>
               </div>
-              <strong style="font-size:20px;">${formatPKR(product.price * entry.qty)}</strong>
+              <strong style="font-size:20px;">${formatPrice(product.price * entry.qty)}</strong>
             </div>
           </div>
         `;
       })
       .join("");
 
-    const FREE_SHIPPING_THRESHOLD = 41465; /* PKR (was $150) */
-    const STANDARD_SHIPPING_FEE = 4976;    /* PKR (was $18) */
     const qualifiesFreeShipping = subtotal >= FREE_SHIPPING_THRESHOLD;
     const shippingFee = qualifiesFreeShipping ? 0 : STANDARD_SHIPPING_FEE;
     const total = subtotal + shippingFee;
 
-    if (subtotalEl) subtotalEl.textContent = formatPKR(subtotal);
-    if (shippingEl) shippingEl.textContent = qualifiesFreeShipping ? "Complimentary" : formatPKR(shippingFee);
-    if (totalEl) totalEl.textContent = formatPKR(total);
+    if (subtotalEl) subtotalEl.textContent = formatPrice(subtotal);
+    if (shippingEl) shippingEl.textContent = qualifiesFreeShipping ? "Complimentary" : formatPrice(shippingFee);
+    if (totalEl) totalEl.textContent = formatPrice(total);
     if (shippingBanner) {
       shippingBanner.textContent = qualifiesFreeShipping
         ? "Your order qualifies for Complimentary Express Shipping & a 2ml Artisanal Sample."
-        : `Add ${formatPKR(FREE_SHIPPING_THRESHOLD - subtotal)} more to unlock Complimentary Express Shipping (over ${formatPKR(FREE_SHIPPING_THRESHOLD)}).`;
+        : `Add ${formatPrice(FREE_SHIPPING_THRESHOLD - subtotal)} more to unlock Complimentary Express Shipping (over ${formatPrice(FREE_SHIPPING_THRESHOLD)}).`;
     }
 
     itemsContainer.querySelectorAll("[data-cart-inc]").forEach((btn) => {
@@ -1094,5 +1142,559 @@
     renderCartPage();
     initFormsAndFaq();
     initReveal();
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === CART_KEY) {
+        updateCartBadge(true);
+      }
+    });
+    window.addEventListener("mz:cart-updated", () => {
+      updateCartBadge(true);
+    });
   });
 })();
+
+/* ===== CURRENCY: PKR ===== */
+function formatPKR(n) {
+  return "Rs. " + Number(n).toLocaleString("en-US");
+}
+
+(function () {
+  "use strict";
+
+  const CART_KEY = "maison_zayn_cart_v1";
+  const LEGACY_CART_KEY = "maisonzayn_cart";
+  const CURRENCY_VERSION_KEY = "maison_zayn_currency_v";
+  const CURRENCY_VERSION = "PKR_v1";
+
+  function migrateCurrencyCart() {
+    try {
+      const version = localStorage.getItem(CURRENCY_VERSION_KEY);
+      if (version !== CURRENCY_VERSION) {
+        localStorage.removeItem(LEGACY_CART_KEY);
+        const raw = localStorage.getItem(CART_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const hasNonPKR =
+            Array.isArray(parsed) &&
+            parsed.some(
+              (item) =>
+                !item ||
+                (item.currency && item.currency !== "PKR") ||
+                (typeof item.price === "number" && item.price > 0 && item.price < 1000)
+            );
+          if (hasNonPKR) {
+            localStorage.removeItem(CART_KEY);
+          }
+        }
+        localStorage.setItem(CURRENCY_VERSION_KEY, CURRENCY_VERSION);
+      } else if (localStorage.getItem(LEGACY_CART_KEY)) {
+        localStorage.removeItem(LEGACY_CART_KEY);
+      }
+    } catch {
+      // Ignore storage errors in restricted browsing modes
+    }
+  }
+
+  function hydrateInlinePKR() {
+    document.querySelectorAll("[data-pkr-inline][data-price]").forEach((el) => {
+      el.textContent = formatPKR(el.dataset.price);
+    });
+  }
+
+  migrateCurrencyCart();
+  document.addEventListener("DOMContentLoaded", () => {
+    migrateCurrencyCart();
+    hydrateInlinePKR();
+  });
+})();
+/* ===== END CURRENCY ===== */
+
+/* ===== PAGE: LOGIN ===== */
+(function () {
+  "use strict";
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const panel = document.getElementById("login-panel");
+    if (!panel) return;
+
+    const USER_STORAGE_KEY = "maisonzayn_user";
+    const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    const screens = {
+      login: document.getElementById("screen-login"),
+      signup: document.getElementById("screen-signup"),
+      forgot: document.getElementById("screen-forgot"),
+      success: document.getElementById("screen-success")
+    };
+
+    const loginForm = document.getElementById("login-form");
+    const signupForm = document.getElementById("signup-form");
+    const forgotForm = document.getElementById("forgot-form");
+
+    const loginStatus = document.getElementById("login-status-box");
+    const signupStatus = document.getElementById("signup-status-box");
+    const forgotStatus = document.getElementById("forgot-status-box");
+
+    let signupRedirectTimer = null;
+
+    function clearFieldError(inputId, errorId) {
+      const input = document.getElementById(inputId);
+      const errorEl = document.getElementById(errorId);
+      if (input) {
+        input.classList.remove("is-invalid");
+        input.removeAttribute("aria-invalid");
+      }
+      if (errorEl) {
+        errorEl.textContent = "";
+      }
+    }
+
+    function setFieldError(inputId, errorId, message) {
+      const input = document.getElementById(inputId);
+      const errorEl = document.getElementById(errorId);
+      if (input) {
+        input.classList.add("is-invalid");
+        input.setAttribute("aria-invalid", "true");
+      }
+      if (errorEl) {
+        errorEl.textContent = message;
+      }
+    }
+
+    function clearAllErrors() {
+      panel.querySelectorAll(".login-input").forEach((input) => {
+        input.classList.remove("is-invalid");
+        input.removeAttribute("aria-invalid");
+      });
+      panel.querySelectorAll(".login-error").forEach((err) => {
+        err.textContent = "";
+      });
+    }
+
+    function showScreen(name, options = {}) {
+      if (signupRedirectTimer) {
+        clearTimeout(signupRedirectTimer);
+        signupRedirectTimer = null;
+      }
+
+      Object.entries(screens).forEach(([key, el]) => {
+        if (!el) return;
+        el.hidden = key !== name;
+      });
+
+      clearAllErrors();
+
+      if (!options.preserveLoginStatus && loginStatus) {
+        loginStatus.hidden = true;
+        loginStatus.textContent = "";
+      }
+      if (signupStatus) {
+        signupStatus.hidden = true;
+        signupStatus.textContent = "";
+      }
+      if (forgotStatus) {
+        forgotStatus.hidden = true;
+        forgotStatus.textContent = "";
+      }
+
+      const activeScreen = screens[name];
+      if (activeScreen) {
+        const focusTarget =
+          activeScreen.querySelector("input") ||
+          activeScreen.querySelector("a, button");
+        if (focusTarget && !options.skipFocus) {
+          focusTarget.focus();
+        }
+      }
+    }
+
+    // Tab and navigation switches
+    panel.querySelectorAll("[data-switch-screen]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.switchScreen;
+        if (target && screens[target]) {
+          showScreen(target);
+        }
+      });
+    });
+
+    // Password show/hide toggles
+    panel.querySelectorAll("[data-toggle-password]").forEach((toggleBtn) => {
+      toggleBtn.addEventListener("click", () => {
+        const targetId = toggleBtn.dataset.togglePassword;
+        const input = document.getElementById(targetId);
+        if (!input) return;
+        const isHidden = input.type === "password";
+        input.type = isHidden ? "text" : "password";
+        toggleBtn.setAttribute("aria-pressed", String(isHidden));
+        toggleBtn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+        const eyeOpen = toggleBtn.querySelector("[data-eye-open]");
+        const eyeClosed = toggleBtn.querySelector("[data-eye-closed]");
+        if (eyeOpen && eyeClosed) {
+          eyeOpen.hidden = isHidden;
+          eyeClosed.hidden = !isHidden;
+        }
+      });
+    });
+
+    // Clear errors as user types
+    const fieldBindings = [
+      ["login-email", "login-email-error"],
+      ["login-password", "login-password-error"],
+      ["signup-name", "signup-name-error"],
+      ["signup-email", "signup-email-error"],
+      ["signup-password", "signup-password-error"],
+      ["signup-confirm", "signup-confirm-error"],
+      ["forgot-email", "forgot-email-error"]
+    ];
+    fieldBindings.forEach(([inputId, errorId]) => {
+      const el = document.getElementById(inputId);
+      if (el) {
+        el.addEventListener("input", () => clearFieldError(inputId, errorId));
+      }
+    });
+
+    // Screen 1: Login submit
+    if (loginForm) {
+      loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const emailVal = (document.getElementById("login-email")?.value || "").trim();
+        const pwVal = document.getElementById("login-password")?.value || "";
+        let valid = true;
+
+        clearFieldError("login-email", "login-email-error");
+        clearFieldError("login-password", "login-password-error");
+
+        if (!emailVal) {
+          setFieldError("login-email", "login-email-error", "Please enter your email address.");
+          valid = false;
+        } else if (!EMAIL_REGEX.test(emailVal)) {
+          setFieldError("login-email", "login-email-error", "Please enter a valid email address.");
+          valid = false;
+        }
+
+        if (!pwVal) {
+          setFieldError("login-password", "login-password-error", "Please enter your password.");
+          valid = false;
+        } else if (pwVal.length < 6) {
+          setFieldError("login-password", "login-password-error", "Password must be at least 6 characters.");
+          valid = false;
+        }
+
+        if (!valid) return;
+
+        // Demo-only flag; never store passwords
+        try {
+          localStorage.setItem(
+            USER_STORAGE_KEY,
+            JSON.stringify({ signedIn: true, email: emailVal })
+          );
+        } catch {
+          // Ignore storage quota / privacy-mode errors
+        }
+
+        showScreen("success");
+      });
+    }
+
+    // Screen 2: Sign Up submit
+    if (signupForm) {
+      signupForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const nameVal = (document.getElementById("signup-name")?.value || "").trim();
+        const emailVal = (document.getElementById("signup-email")?.value || "").trim();
+        const pwVal = document.getElementById("signup-password")?.value || "";
+        const confirmVal = document.getElementById("signup-confirm")?.value || "";
+        let valid = true;
+
+        clearFieldError("signup-name", "signup-name-error");
+        clearFieldError("signup-email", "signup-email-error");
+        clearFieldError("signup-password", "signup-password-error");
+        clearFieldError("signup-confirm", "signup-confirm-error");
+
+        if (!nameVal) {
+          setFieldError("signup-name", "signup-name-error", "Please enter your full name.");
+          valid = false;
+        }
+
+        if (!emailVal) {
+          setFieldError("signup-email", "signup-email-error", "Please enter your email address.");
+          valid = false;
+        } else if (!EMAIL_REGEX.test(emailVal)) {
+          setFieldError("signup-email", "signup-email-error", "Please enter a valid email address.");
+          valid = false;
+        }
+
+        if (!pwVal) {
+          setFieldError("signup-password", "signup-password-error", "Please create a password.");
+          valid = false;
+        } else if (pwVal.length < 6) {
+          setFieldError("signup-password", "signup-password-error", "Password must be at least 6 characters.");
+          valid = false;
+        }
+
+        if (!confirmVal) {
+          setFieldError("signup-confirm", "signup-confirm-error", "Please confirm your password.");
+          valid = false;
+        } else if (confirmVal !== pwVal) {
+          setFieldError("signup-confirm", "signup-confirm-error", "Passwords do not match.");
+          valid = false;
+        }
+
+        if (!valid) return;
+
+        if (signupStatus) {
+          signupStatus.textContent = "Account created! Returning to login…";
+          signupStatus.hidden = false;
+        }
+
+        const loginEmailInput = document.getElementById("login-email");
+        if (loginEmailInput) loginEmailInput.value = emailVal;
+        signupForm.reset();
+
+        signupRedirectTimer = setTimeout(() => {
+          if (loginStatus) {
+            loginStatus.textContent = "Account created. Please login with your email.";
+            loginStatus.hidden = false;
+          }
+          showScreen("login", { preserveLoginStatus: true });
+        }, 1200);
+      });
+    }
+
+    // Screen 3: Forgot Password submit
+    if (forgotForm) {
+      forgotForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const emailVal = (document.getElementById("forgot-email")?.value || "").trim();
+
+        clearFieldError("forgot-email", "forgot-email-error");
+
+        if (!emailVal) {
+          setFieldError("forgot-email", "forgot-email-error", "Please enter your email address.");
+          return;
+        }
+        if (!EMAIL_REGEX.test(emailVal)) {
+          setFieldError("forgot-email", "forgot-email-error", "Please enter a valid email address.");
+          return;
+        }
+
+        if (forgotStatus) {
+          forgotStatus.textContent = "Link sent! Check your email";
+          forgotStatus.hidden = false;
+        }
+      });
+    }
+
+    showScreen("login", { skipFocus: true });
+  });
+})();
+/* ===== END PAGE: LOGIN ===== */
+
+/* ===== PAGE: NEW-SALE ===== */
+(function () {
+  "use strict";
+
+  const NEW_SALE_PKR = {
+    "oudh-imperial": { price: 40600, oldPrice: null, name: "Oudh Imperial", size: "30ml" },
+    "santal-de-grasse": { price: 32200, oldPrice: null, name: "Santal de Grasse", size: "30ml" },
+    "rose-ispahan": { price: 33600, oldPrice: null, name: "Rose Ispahan", size: "30ml" },
+    "musc-blanc": { price: 30800, oldPrice: null, name: "Musc Blanc", size: "30ml" },
+    "vetiver-cuir": { price: 30240, oldPrice: 37800, name: "Vétiver & Cuir", size: "30ml" },
+    "bergamote-sauvage": { price: 24500, oldPrice: 35000, name: "Bergamote Sauvage", size: "50ml" },
+    "la-collection-royale-trunk": { price: 88480, oldPrice: 110600, name: "La Collection Royale Trunk", size: "3-Piece Trunk" }
+  };
+
+  const CART_KEY = "maison_zayn_cart_v1";
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const toolbar = document.getElementById("new-sale-toolbar");
+    const newArrivalsSection = document.getElementById("new-arrivals-section");
+    const archiveSaleSection = document.getElementById("archive-sale-section");
+    const newArrivalsGrid = document.getElementById("new-arrivals-grid");
+    const archiveSaleGrid = document.getElementById("archive-sale-grid");
+    const sortSelect = document.getElementById("new-sale-sort");
+    if (!toolbar || !newArrivalsGrid || !archiveSaleGrid) return;
+
+    const filterChips = toolbar.querySelectorAll("[data-new-sale-filter]");
+    let activeFilter = "all";
+    let activeSort = "featured";
+
+    function applyPKRToGrid(grid) {
+      const gridPrices = (grid.dataset.pkrPrices || "").split(",").map((v) => Number(v.trim()));
+      const gridOldPrices = (grid.dataset.pkrOldPrices || "").split(",").map((v) => Number(v.trim()));
+
+      Array.from(grid.children).forEach((card, idx) => {
+        if (!card.dataset.featuredOrder) {
+          card.dataset.featuredOrder = String(idx);
+        }
+        const productId = card.dataset.productId;
+        const catalogEntry = NEW_SALE_PKR[productId];
+        const price = catalogEntry ? catalogEntry.price : gridPrices[idx];
+        const oldPrice = catalogEntry ? catalogEntry.oldPrice : (gridOldPrices[idx] || null);
+        if (!price) return;
+
+        card.setAttribute("data-price", String(price));
+        if (oldPrice) {
+          card.setAttribute("data-old-price", String(oldPrice));
+        }
+
+        const priceWrap = card.querySelector(".product-card__price-wrap");
+        if (priceWrap) {
+          const oldEl = priceWrap.querySelector(".product-card__price-old");
+          const curEl = priceWrap.querySelector(".product-card__price");
+          if (oldEl && oldPrice) {
+            oldEl.textContent = formatPKR(oldPrice);
+          }
+          if (curEl) {
+            curEl.textContent = formatPKR(price);
+          }
+        }
+      });
+    }
+
+    function syncCartPKR(productId) {
+      const pkr = NEW_SALE_PKR[productId];
+      if (!pkr) return;
+      try {
+        const cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+        if (!Array.isArray(cart)) return;
+        const item = cart.find((entry) => entry && entry.id === productId);
+        if (item) {
+          item.name = pkr.name;
+          item.price = pkr.price;
+          if (pkr.oldPrice) item.oldPrice = pkr.oldPrice;
+          item.currency = "PKR";
+          item.size = pkr.size;
+          localStorage.setItem(CART_KEY, JSON.stringify(cart));
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    function syncModalPKR(productId) {
+      const pkr = NEW_SALE_PKR[productId];
+      const modalBody = document.getElementById("product-modal-body");
+      if (!pkr || !modalBody) return;
+      const oldEl = modalBody.querySelector(".product-card__price-old");
+      const curEl = modalBody.querySelector(".product-card__price");
+      if (oldEl && pkr.oldPrice) {
+        oldEl.textContent = formatPKR(pkr.oldPrice);
+      }
+      if (curEl) {
+        curEl.textContent = formatPKR(pkr.price);
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      const detailBtn = e.target.closest('[data-action="details"]');
+      if (detailBtn && NEW_SALE_PKR[detailBtn.dataset.id]) {
+        syncModalPKR(detailBtn.dataset.id);
+      }
+
+      const addBtn = e.target.closest('[data-action="add-to-bag"]');
+      if (addBtn && NEW_SALE_PKR[addBtn.dataset.id]) {
+        syncCartPKR(addBtn.dataset.id);
+      }
+    });
+
+    function sortGrid(grid) {
+      applyPKRToGrid(grid);
+      const cards = Array.from(grid.children);
+      cards.sort((a, b) => {
+        if (activeSort === "price-asc") {
+          return Number(a.dataset.price) - Number(b.dataset.price);
+        }
+        if (activeSort === "price-desc") {
+          return Number(b.dataset.price) - Number(a.dataset.price);
+        }
+        return Number(a.dataset.featuredOrder) - Number(b.dataset.featuredOrder);
+      });
+      cards.forEach((card) => grid.appendChild(card));
+    }
+
+    function applyFilterAndSort() {
+      const showNew = activeFilter === "all" || activeFilter === "new";
+      const showSale = activeFilter === "all" || activeFilter === "sale";
+
+      if (newArrivalsSection) {
+        newArrivalsSection.hidden = !showNew;
+        if (showNew) newArrivalsSection.classList.add("is-visible");
+      }
+      if (archiveSaleSection) {
+        archiveSaleSection.hidden = !showSale;
+        if (showSale) archiveSaleSection.classList.add("is-visible");
+      }
+
+      sortGrid(newArrivalsGrid);
+      sortGrid(archiveSaleGrid);
+    }
+
+    filterChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        filterChips.forEach((c) => {
+          c.classList.remove("is-active");
+          c.setAttribute("aria-pressed", "false");
+        });
+        chip.classList.add("is-active");
+        chip.setAttribute("aria-pressed", "true");
+        activeFilter = chip.dataset.newSaleFilter || "all";
+        applyFilterAndSort();
+      });
+    });
+
+    if (sortSelect) {
+      sortSelect.addEventListener("change", (e) => {
+        activeSort = e.target.value;
+        applyFilterAndSort();
+      });
+    }
+
+    applyPKRToGrid(newArrivalsGrid);
+    applyPKRToGrid(archiveSaleGrid);
+  });
+})();
+/* ===== END PAGE: NEW-SALE ===== */
+
+/* ===== PAGE: FAQ-SHIPPING ===== */
+(function () {
+  "use strict";
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const accordion = document.getElementById("shipping-faq-list");
+    if (!accordion) return;
+
+    const triggers = Array.from(accordion.querySelectorAll(".faq-trigger"));
+
+    function syncOpenPanels() {
+      accordion.querySelectorAll(".faq-item.is-open .faq-panel").forEach((panel) => {
+        panel.style.maxHeight = `${panel.scrollHeight}px`;
+      });
+    }
+
+    syncOpenPanels();
+    window.addEventListener("resize", syncOpenPanels);
+
+    triggers.forEach((trigger, index) => {
+      trigger.addEventListener("keydown", (e) => {
+        let nextIdx = null;
+        if (e.key === "ArrowDown") {
+          nextIdx = (index + 1) % triggers.length;
+        } else if (e.key === "ArrowUp") {
+          nextIdx = (index - 1 + triggers.length) % triggers.length;
+        } else if (e.key === "Home") {
+          nextIdx = 0;
+        } else if (e.key === "End") {
+          nextIdx = triggers.length - 1;
+        }
+        if (nextIdx !== null) {
+          e.preventDefault();
+          triggers[nextIdx].focus();
+        }
+      });
+    });
+  });
+})();
+/* ===== END PAGE: FAQ-SHIPPING ===== */

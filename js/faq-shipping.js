@@ -9,19 +9,18 @@
   "use strict";
 
   const CART_KEY = "maison_zayn_cart_v1";
-  /* Converted from USD ($150 threshold, $18 fee) at 1 USD = 276.43 PKR */
-  const FREE_SHIPPING_THRESHOLD = 41465;
-  const STANDARD_SHIPPING_FEE = 4976;
+  const FREE_SHIPPING_THRESHOLD = 40000;
+  const STANDARD_SHIPPING_FEE = 5040;
 
-  /* Product prices in PKR (converted from USD at 1 USD = 276.43 PKR) */
+  /* Product prices are shared with js/main.js. */
   const PRODUCT_PRICES = {
-    "oudh-imperial": 40082,
-    "santal-de-grasse": 31789,
-    "rose-ispahan": 33172,
-    "musc-blanc": 30407,
-    "vetiver-cuir": 31789,
-    "bergamote-sauvage": 27643,
-    "la-collection-royale-trunk": 92880
+    "oudh-imperial": 40600,
+    "santal-de-grasse": 32200,
+    "rose-ispahan": 33600,
+    "musc-blanc": 30800,
+    "vetiver-cuir": 30240,
+    "bergamote-sauvage": 24500,
+    "la-collection-royale-trunk": 88480
   };
 
   function formatPKR(amount) {
@@ -203,3 +202,4 @@
     initShippingEstimator();
   });
 })();
+

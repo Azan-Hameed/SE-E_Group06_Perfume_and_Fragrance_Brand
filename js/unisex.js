@@ -203,7 +203,7 @@
     });
   }
 
-  function showToast(message) {
+  function showToast(message, options = {}) {
     let toast = document.getElementById("mz-toast");
     if (!toast) {
       toast = document.createElement("div");
@@ -213,12 +213,16 @@
       toast.setAttribute("aria-live", "polite");
       document.body.appendChild(toast);
     }
-    toast.textContent = message;
+    if (options.actionHref && options.actionLabel) {
+      toast.innerHTML = `<span class="toast__text">${escapeHtml(message)}</span><a href="${escapeHtml(options.actionHref)}" class="toast__action">${escapeHtml(options.actionLabel)}</a>`;
+    } else {
+      toast.textContent = message;
+    }
     toast.classList.add("is-visible");
     clearTimeout(toast._timer);
     toast._timer = setTimeout(() => {
       toast.classList.remove("is-visible");
-    }, 2600);
+    }, options.actionHref ? 3800 : 2600);
   }
 
   function addPerfumeToBag(perfumeId) {
@@ -241,7 +245,10 @@
     }
 
     saveCart(cart);
-    showToast(`Added ${perfume.name} to your bag`);
+    showToast(`Added ${perfume.name} to your bag`, {
+      actionHref: "index.html",
+      actionLabel: "View Bag"
+    });
   }
 
   /* ------------------------------------------------------------------------
