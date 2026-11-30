@@ -3,10 +3,6 @@
 ## Theme
 Theme #__: Perfume and Fragrance Brand
 
-## Links
-- Live Website: https://username.github.io/...
-- Google Form: https://forms.gle/...
-
 ## Feature Table
 | Feature | Category | Page | Member |
 |---------|----------|------|--------|
