@@ -7,8 +7,26 @@ Google Form:  https://docs.google.com/forms/d/e/1FAIpQLSfuvgrwK_xKWnuXQ0Dzw8tHfS
 
 
 ## Feature Table
-
+|Features| |Catagory || Page||Member|
 
 ## Contribution Table
 |Name           |Roll Number  | Page Built | Features Built| 
 |Azan Hameed| |i263240||Home+Sales+Men||Hyperlinks for other pages and basic inventory|
+Features	Category	Page	Member
+Hyperlinks for other pages	Navigation	Home + Sales + Men	Azan Hameed
+Basic inventory	Inventory	Home + Sales + Men	Azan Hameed
+-----	-----	-----	-----
+-----	-----	-----	-----
+-----	-----	-----	-----
+-----	-----	-----	-----
+-----	-----	-----	-----
+-----	-----	-----	-----
+-----	-----	-----	-----
+-----	-----	-----	-----
+Contribution Table
+Name	Roll Number	Pages Built	Features Built
+Azan Hameed	i263240	Home + Sales + Men	Hyperlinks for other pages and basic inventory
+-----	-----	-----	-----
+-----	-----	-----	-----
+-----	-----	-----	-----
+-----	-----	-----	-----
