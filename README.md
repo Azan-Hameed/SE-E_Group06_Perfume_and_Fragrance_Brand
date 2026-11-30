@@ -17,9 +17,7 @@ Google Form:  https://docs.google.com/forms/d/e/1FAIpQLSfuvgrwK_xKWnuXQ0Dzw8tHfS
 | Query Form | Customer Support | Contact | Abdul Hanan |
 | Full fragrance catalog & gift sets inventory | Catalog | Shop All + Gift Sets | Abubakar(3253) |
 | Store locator & flagship branches | Navigation & Info | Branches | Abubakar(3253) |
-| Scent Finder quiz with preference scoring | Interactive | Scent Finder | Muhammad Shaheer Yasin |
 | Category filters and price/name sorting | Filtering | Women | Muhammad Shaheer Yasin |
-| Add to Bag and Details modal | E-commerce | Women | Muhammad Shaheer Yasin |
 | Keyword search by name or notes | Search | Search | Muhammad Shaheer Yasin |
 | Searchable, expandable FAQ | Information | FAQ | Muhammad Shaheer Yasin |
 | TBD | TBD | TBD | TBD |
