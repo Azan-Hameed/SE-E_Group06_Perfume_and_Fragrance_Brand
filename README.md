@@ -20,7 +20,7 @@ Google Form:  https://docs.google.com/forms/d/e/1FAIpQLSfuvgrwK_xKWnuXQ0Dzw8tHfS
 | Category filters and price/name sorting | Filtering | Women | Muhammad Shaheer Yasin |
 | Keyword search by name or notes | Search | Search | Muhammad Shaheer Yasin |
 | Searchable, expandable FAQ | Information | FAQ | Muhammad Shaheer Yasin |
-| TBD | TBD | TBD | TBD |
+| easy to loign and check new arrivals | information |login+shipping+new arrivals | Muhammad abubaker|
 
 ## Contribution Table
 
@@ -30,4 +30,4 @@ Google Form:  https://docs.google.com/forms/d/e/1FAIpQLSfuvgrwK_xKWnuXQ0Dzw8tHfS
 | Abdul Hanan | i263238 | Unisex + Cart + Contact | Product collection inventory with shopping bag features like displaying total cost and quantity, and Contact page for query |
 | Abubakar | i263253 | Shop All + Gift Sets + Branches | Full fragrance catalog inventory, curated gift sets collection, and flagship branches directory |
 | Muhammad Shaheer Yasin | i263281 | Scent Finder + Women + FAQ | Scent quiz, filters and sorting, keyword search, FAQ search and accordion, PKR shipping estimator |
-| TBD | TBD | TBD | TBD |
+| Muhammad abubaker| i263283 |login/signup+new arrivals+shipping | give user friendly login,tell what new cae in the shop,tell how toship and refunds |
