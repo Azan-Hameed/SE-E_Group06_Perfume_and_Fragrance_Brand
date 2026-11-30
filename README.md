@@ -13,8 +13,8 @@ Google Form:  https://docs.google.com/forms/d/e/1FAIpQLSfuvgrwK_xKWnuXQ0Dzw8tHfS
 |----------|----------|------|--------|
 | Hyperlinks for other pages | Navigation | Home + Sales + Men | Azan Hameed |
 | Basic inventory | Inventory | Home + Sales + Men | Azan Hameed |
-| TBD | TBD | TBD | TBD |
-| TBD | TBD | TBD | TBD |
+| Products Collection, cost, and quantities | Catalog & Cart | Unisex + Cart | Abdul Hanan |
+| Query Form | Customer Support | Contact | Abdul Hanan |
 | TBD | TBD | TBD | TBD |
 | TBD | TBD | TBD | TBD |
 
@@ -23,7 +23,7 @@ Google Form:  https://docs.google.com/forms/d/e/1FAIpQLSfuvgrwK_xKWnuXQ0Dzw8tHfS
 | Name | Roll Number | Pages Built | Features Built |
 |------|-------------|-------------|----------------|
 | Azan Hameed | i263240 | Home + Sales + Men | Hyperlinks for other pages and basic inventory |
-| TBD | TBD | TBD | TBD |
+| Abdul Hanan | i263238 | Unisex + Cart + Contact | Product collection inventory with shopping bag features like displaying total cost and quantity, and Contact page for query |
 | TBD | TBD | TBD | TBD |
 | TBD | TBD | TBD | TBD |
 | TBD | TBD | TBD | TBD |
